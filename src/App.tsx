@@ -14,6 +14,7 @@ import { EmConstrucao } from './pages/EmConstrucao'
 import { Inicio } from './pages/Inicio'
 import { NaoEncontrado } from './pages/NaoEncontrado'
 import { Perfil } from './pages/Perfil'
+import { Utilizadores } from './pages/Utilizadores'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -30,7 +31,6 @@ const provisorias: Array<{ rota: string; titulo: string; descricao: string }> = 
   { rota: '/painel', titulo: 'Dashboard', descricao: 'Análise de utilização das ferramentas.' },
   { rota: '/vencimentos', titulo: 'A vencer e vencidos', descricao: 'Inspeções, licenças e manutenções.' },
   { rota: '/auditoria', titulo: 'Auditoria', descricao: 'Registo de alterações: quem alterou o quê.' },
-  { rota: '/utilizadores', titulo: 'Utilizadores', descricao: 'Gestão de contas e papéis.' },
 ]
 
 /** Os papéis de cada rota vêm da navegação, para haver uma única fonte. */
@@ -72,6 +72,14 @@ export default function App() {
             <Route element={<RotaProtegida><LayoutAutenticado /></RotaProtegida>}>
               <Route index element={<Inicio />} />
               <Route path="perfil" element={<Perfil />} />
+              <Route
+                path="utilizadores"
+                element={
+                  <ExigirPapel papeis={papeisDe('/utilizadores')}>
+                    <Utilizadores />
+                  </ExigirPapel>
+                }
+              />
               {provisorias.map((p) => (
                 <Route
                   key={p.rota}

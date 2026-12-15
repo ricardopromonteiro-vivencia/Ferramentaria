@@ -16,6 +16,7 @@ const POR_CODIGO: Record<string, string> = {
   otp_expired: 'A ligação expirou ou é inválida. Peça uma nova.',
   '42501': 'Não tem permissão para esta operação.',
   '23505': 'Já existe um registo com estes dados.',
+  PGRST116: 'O registo não existe ou não tem permissão para o alterar.',
 }
 
 /** Converte erros do Supabase em mensagens em português de Portugal. */
