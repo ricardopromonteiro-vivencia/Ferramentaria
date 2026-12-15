@@ -1,4 +1,6 @@
-export type Papel = 'utilizador' | 'responsavel' | 'administrador'
+import type { Papel } from '../lib/database.types'
+
+export type { Papel }
 
 export const ROTULOS_PAPEL: Record<Papel, string> = {
   utilizador: 'Utilizador',

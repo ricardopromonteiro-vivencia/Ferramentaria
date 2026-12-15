@@ -1,0 +1,94 @@
+# Configuração do Supabase
+
+Projeto: `https://winbvnfguubvjxohtcpo.supabase.co`
+
+As migrações estão em `supabase/migrations` e devem ser executadas **por ordem de nome**, uma única vez cada, no **SQL Editor** do Supabase (Dashboard > SQL Editor > New query > colar > Run).
+
+## 1. Chaves no projeto
+
+1. Supabase > Project Settings > API Keys.
+2. Copie a chave pública: **anon** (legacy) ou **publishable** (`sb_publishable_...`).
+3. Coloque-a em `.env.local` na variável `VITE_SUPABASE_ANON_KEY` e reinicie `npm run dev`.
+4. No Netlify, defina `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` em Site configuration > Environment variables, e faça novo deploy.
+
+Nunca use a chave `service_role` / `secret` no frontend, no `.env.local` ou no Netlify.
+
+## 2. Migração da Task 2 (perfis e papéis)
+
+Execute `supabase/migrations/20261215000001_perfis_e_papeis.sql`.
+
+Cria:
+
+- Tipo `papel` (`utilizador`, `responsavel`, `administrador`) e tabela `perfis`.
+- Trigger que cria o perfil com o papel `utilizador` em cada registo.
+- Trigger que impede quem não é administrador de alterar papéis, estado ou email, e que garante que existe sempre um administrador ativo.
+- Regras de acesso (RLS): só utilizadores autenticados e ativos leem perfis; cada um altera só o próprio nome; o administrador altera tudo.
+
+## 3. Verificar as regras de acesso
+
+Execute `supabase/tests/0001_perfis_rls.sql`.
+
+- O script corre numa transação e faz `rollback` no fim: não deixa dados.
+- Sucesso: o editor termina sem erro ("Success").
+- Falha: aparece um erro a começar por `FALHOU n`, com a descrição do teste.
+
+## 4. Autenticação
+
+Authentication > Sign In / Providers > **Email**:
+
+- Enable Email provider: ligado.
+- Confirm email: recomendado ligado (o utilizador confirma o email antes de entrar).
+- Minimum password length: **8**.
+- Password requirements: **Letters and digits** (igual à validação da app).
+
+Authentication > **URL Configuration**:
+
+- Site URL: o endereço do Netlify, por exemplo `https://ferramentaria-cimertex.netlify.app`.
+- Redirect URLs (adicionar as duas):
+  - `http://localhost:5173/**`
+  - `https://ferramentaria-cimertex.netlify.app/**` (substituir pelo domínio real)
+
+Sem estes endereços, as ligações de confirmação e de recuperação de palavra-passe não voltam à aplicação.
+
+### Envio de emails
+
+O serviço de email incluído no Supabase tem um limite muito baixo de envios por hora e serve só para testes. Para 50 utilizadores, configure um SMTP próprio em Authentication > Emails > SMTP Settings (por exemplo, a conta Microsoft 365 da empresa ou um serviço como Resend).
+
+### Modelos de email em português (opcional)
+
+Authentication > Emails > Templates.
+
+**Confirm signup**, assunto `Confirme a sua conta - Ferramentaria Cimertex`:
+
+```html
+<h2>Confirme a sua conta</h2>
+<p>Clique na ligação abaixo para confirmar o seu email e ativar a conta na Ferramentaria Cimertex.</p>
+<p><a href="{{ .ConfirmationURL }}">Confirmar email</a></p>
+<p>Se não pediu esta conta, ignore esta mensagem.</p>
+```
+
+**Reset password**, assunto `Recuperar palavra-passe - Ferramentaria Cimertex`:
+
+```html
+<h2>Recuperar palavra-passe</h2>
+<p>Clique na ligação abaixo para definir uma nova palavra-passe.</p>
+<p><a href="{{ .ConfirmationURL }}">Definir nova palavra-passe</a></p>
+<p>Se não pediu a recuperação, ignore esta mensagem.</p>
+```
+
+## 5. Primeiro administrador
+
+1. Registe-se na aplicação com o email que vai ser administrador e confirme o email.
+2. Abra `supabase/scripts/criar_primeiro_administrador.sql`, substitua o email e execute no SQL Editor.
+3. Saia e volte a entrar na aplicação (ou recarregue a página). Passa a ver as áreas de gestão.
+
+Os restantes papéis são atribuídos pelo administrador na área "Utilizadores" (Task 3).
+
+## 6. Tipos TypeScript (opcional)
+
+Os tipos em `src/lib/database.types.ts` são mantidos à mão. Podem ser gerados a partir da base de dados com:
+
+```
+npx supabase login
+npx supabase gen types typescript --project-id winbvnfguubvjxohtcpo > src/lib/database.types.ts
+```

@@ -1,32 +1,36 @@
-# React + TypeScript + Vite
+# Ferramentaria Cimertex
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Webapp para gestão das ferramentas da ferramentaria: onde está cada ferramenta, quem a tem, histórico, manutenção, inspeções, licenças, alertas e indicadores de utilização.
 
-Currently, two official plugins are available:
+Stack: React + Vite + TypeScript, Tailwind, Supabase (base de dados e autenticação), Netlify (alojamento).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Desenvolvimento
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+npm install
+copy .env.example .env.local   # preencher as chaves do Supabase
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+| Comando | Descrição |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento (http://localhost:5173) |
+| `npm test` | Testes (Vitest) |
+| `npm run lint` | Lint (oxlint) |
+| `npm run build` | Build de produção para `dist/` |
+
+## Configuração
+
+- Supabase: ver [docs/configuracao-supabase.md](docs/configuracao-supabase.md).
+- Netlify: o `netlify.toml` já define o build e o redirecionamento SPA. Basta ligar o repositório e definir as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
+
+## Estrutura
+
+- `src/components/ui`: componentes base (botões, campos, tabelas, etiquetas de estado, logótipo).
+- `src/index.css`: tema (cores e tipografia), num único sítio.
+- `src/app`: layout e navegação por papel.
+- `src/auth`: sessão, perfil e proteção de rotas.
+- `src/pages`: ecrãs.
+- `supabase/migrations`: migrações SQL, por ordem.
+- `supabase/tests`: testes SQL das regras de acesso.
+- `supabase/scripts`: scripts de manutenção (primeiro administrador).
