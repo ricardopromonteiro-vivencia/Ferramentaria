@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+
+/*
+  Tema da aplicação. Este é o único sítio onde se definem as cores e a tipografia.
+  Para ajustar à marca, altere apenas os valores abaixo.
+*/
+@theme {
+  --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow', ui-sans-serif, system-ui, sans-serif;
+
+  /* Marca */
+  --color-marinho: #002060;
+  --color-marinho-700: #0a2a75;
+  --color-marinho-900: #001540;
+  --color-destaque: #1f63c6;
+  --color-destaque-700: #184f9f;
+  --color-painel: #0b1424;
+
+  /* Superfícies e texto */
+  --color-fundo: #f4f6f9;
+  --color-superficie: #ffffff;
+  --color-linha: #dde2ea;
+  --color-texto: #121a2b;
+  --color-texto-suave: #56607a;
+
+  /* Estados */
+  --color-disponivel: #2e7d32;
+  --color-disponivel-fundo: #e6f2e7;
+  --color-em-uso: #1f63c6;
+  --color-em-uso-fundo: #e3ecfa;
+  --color-reservado: #b26a00;
+  --color-reservado-fundo: #fbefd9;
+  --color-indisponivel: #c62828;
+  --color-indisponivel-fundo: #fbe5e5;
+  --color-a-vencer: #8a6d00;
+  --color-a-vencer-fundo: #fff5cc;
+
+  --radius-base: 3px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  body {
+    @apply bg-fundo text-texto font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-semibold tracking-wide text-marinho;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-destaque);
+    outline-offset: 2px;
+  }
+}
+
+@utility titulo-traco {
+  position: relative;
+  padding-bottom: 0.6rem;
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 3rem;
+    height: 3px;
+    background: var(--color-destaque);
+  }
+}
+
+@utility rotulo {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
