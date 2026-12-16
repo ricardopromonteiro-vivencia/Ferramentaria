@@ -1,0 +1,171 @@
+import { useState } from 'react'
+import { Aviso, Dialogo, Input, Select, Textarea } from '../../components/ui'
+import type { Perfil } from '../../lib/database.types'
+import { useAtribuir, useDevolver, useLevantar } from './api'
+import {
+  entregaParaRpc,
+  paraInputLocal,
+  proximaEntrega,
+  validarEntrega,
+  type ModoEntrega,
+} from './modelo'
+
+export type TipoAcao = 'levantar' | 'atribuir' | 'transferir' | 'devolver'
+
+type DialogoUtilizacaoProps = {
+  tipo: TipoAcao
+  ferramenta: { id: string; nome: string }
+  /** Quem tem a ferramenta neste momento (para não a transferir para a mesma pessoa). */
+  posseId?: string | null
+  /** Contas ativas a quem se pode atribuir (atribuir e transferir). */
+  utilizadores?: Perfil[]
+  aoFechar: () => void
+  aoConcluir: (mensagem: string) => void
+}
+
+const TITULOS: Record<TipoAcao, string> = {
+  levantar: 'Levantar ferramenta',
+  atribuir: 'Atribuir a utilizador',
+  transferir: 'Transferir para outro utilizador',
+  devolver: 'Devolver ferramenta',
+}
+
+const CONFIRMAR: Record<TipoAcao, string> = {
+  levantar: 'Levantar',
+  atribuir: 'Atribuir',
+  transferir: 'Transferir',
+  devolver: 'Devolver',
+}
+
+/**
+ * Diálogo único para as quatro operações. Montar apenas quando aberto,
+ * para que o estado do formulário comece sempre limpo.
+ */
+export function DialogoUtilizacao({
+  tipo,
+  ferramenta,
+  posseId,
+  utilizadores = [],
+  aoFechar,
+  aoConcluir,
+}: DialogoUtilizacaoProps) {
+  const levantar = useLevantar()
+  const atribuir = useAtribuir()
+  const devolver = useDevolver()
+
+  const [modo, setModo] = useState<ModoEntrega>('prevista')
+  const [valor, setValor] = useState(() => paraInputLocal(proximaEntrega(new Date())))
+  const [minimo] = useState(() => paraInputLocal(new Date()))
+  const [utilizadorId, setUtilizadorId] = useState('')
+  const [notas, setNotas] = useState('')
+  const [erroEntrega, setErroEntrega] = useState<string>()
+  const [erroUtilizador, setErroUtilizador] = useState<string>()
+  const [erroGeral, setErroGeral] = useState<string>()
+
+  const aProcessar = levantar.isPending || atribuir.isPending || devolver.isPending
+  const precisaEntrega = tipo !== 'devolver'
+  const precisaUtilizador = tipo === 'atribuir' || tipo === 'transferir'
+  const candidatos = utilizadores.filter((u) => u.ativo && u.id !== posseId)
+
+  function confirmar() {
+    setErroGeral(undefined)
+
+    if (tipo === 'devolver') {
+      devolver.mutate(
+        { ferramentaId: ferramenta.id, notas },
+        {
+          onSuccess: () => aoConcluir(`${ferramenta.nome} devolvida.`),
+          onError: (e) => setErroGeral(e.message),
+        },
+      )
+      return
+    }
+
+    const eEntrega = validarEntrega(modo, valor, new Date())
+    const eUtilizador = precisaUtilizador && !utilizadorId ? 'Escolha o utilizador.' : undefined
+    setErroEntrega(eEntrega)
+    setErroUtilizador(eUtilizador)
+    if (eEntrega || eUtilizador) return
+
+    const entrega = entregaParaRpc(modo, valor)
+    if (tipo === 'levantar') {
+      levantar.mutate(
+        { ferramentaId: ferramenta.id, entrega, notas },
+        {
+          onSuccess: () => aoConcluir(`${ferramenta.nome} levantada. Fica registada na sua posse.`),
+          onError: (e) => setErroGeral(e.message),
+        },
+      )
+    } else {
+      const nome = candidatos.find((u) => u.id === utilizadorId)?.nome ?? 'utilizador'
+      atribuir.mutate(
+        { ferramentaId: ferramenta.id, utilizadorId, entrega, notas },
+        {
+          onSuccess: () => aoConcluir(`${ferramenta.nome} atribuída a ${nome}.`),
+          onError: (e) => setErroGeral(e.message),
+        },
+      )
+    }
+  }
+
+  return (
+    <Dialogo
+      aberto
+      titulo={TITULOS[tipo]}
+      textoConfirmar={CONFIRMAR[tipo]}
+      aProcessar={aProcessar}
+      aoConfirmar={confirmar}
+      aoCancelar={aoFechar}
+    >
+      <p className="mb-4 font-semibold text-marinho">{ferramenta.nome}</p>
+      <div className="flex flex-col gap-4">
+        {erroGeral && <Aviso tipo="erro">{erroGeral}</Aviso>}
+
+        {precisaUtilizador && (
+          <Select
+            rotulo="Utilizador"
+            obrigatorio
+            value={utilizadorId}
+            onChange={(e) => setUtilizadorId(e.target.value)}
+            erro={erroUtilizador}
+          >
+            <option value="">Escolher...</option>
+            {candidatos.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.nome}
+              </option>
+            ))}
+          </Select>
+        )}
+
+        {precisaEntrega && (
+          <>
+            <Select rotulo="Devolução" value={modo} onChange={(e) => setModo(e.target.value as ModoEntrega)}>
+              <option value="prevista">Data prevista</option>
+              <option value="indeterminada">Indeterminada</option>
+            </Select>
+            {modo === 'prevista' && (
+              <Input
+                rotulo="Data e hora previstas"
+                type="datetime-local"
+                value={valor}
+                min={minimo}
+                onChange={(e) => setValor(e.target.value)}
+                erro={erroEntrega}
+              />
+            )}
+          </>
+        )}
+
+        <Textarea
+          rotulo={tipo === 'devolver' ? 'Notas sobre o estado ao devolver' : 'Notas'}
+          value={notas}
+          onChange={(e) => setNotas(e.target.value)}
+          maxLength={1000}
+          ajuda="Opcional. Por exemplo, a obra ou o local onde vai ser usada."
+          className="min-h-20"
+        />
+      </div>
+    </Dialogo>
+  )
+}

@@ -157,6 +157,40 @@ export type Database = {
           },
         ]
       }
+      utilizacoes: {
+        Row: {
+          id: string
+          ferramenta_id: string
+          utilizador_id: string
+          registado_por: string | null
+          inicio: string
+          devolucao_prevista: string | null
+          indeterminada: boolean
+          devolvido_em: string | null
+          devolvido_por: string | null
+          notas: string | null
+          notas_devolucao: string | null
+          criado_em: string
+        }
+        Insert: never
+        Update: never
+        Relationships: [
+          {
+            foreignKeyName: 'utilizacoes_ferramenta_id_fkey'
+            columns: ['ferramenta_id']
+            isOneToOne: false
+            referencedRelation: 'ferramentas'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'utilizacoes_utilizador_id_fkey'
+            columns: ['utilizador_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       auditoria: {
         Row: {
           id: number
@@ -187,6 +221,26 @@ export type Database = {
       arquivar_ferramenta: { Args: { p_id: string }; Returns: undefined }
       restaurar_ferramenta: { Args: { p_id: string }; Returns: undefined }
       definir_foto_principal: { Args: { p_anexo: string }; Returns: undefined }
+      levantar_ferramenta: {
+        Args: {
+          p_ferramenta: string
+          p_devolucao_prevista?: string | null
+          p_indeterminada?: boolean
+          p_notas?: string | null
+        }
+        Returns: string
+      }
+      atribuir_ferramenta: {
+        Args: {
+          p_ferramenta: string
+          p_utilizador: string
+          p_devolucao_prevista?: string | null
+          p_indeterminada?: boolean
+          p_notas?: string | null
+        }
+        Returns: string
+      }
+      devolver_ferramenta: { Args: { p_ferramenta: string; p_notas?: string | null }; Returns: undefined }
     }
     Enums: {
       papel: Papel
@@ -205,4 +259,5 @@ export type Categoria = Database['public']['Tables']['categorias']['Row']
 export type FerramentaRow = Database['public']['Tables']['ferramentas']['Row']
 export type FerramentaInsert = Database['public']['Tables']['ferramentas']['Insert']
 export type Anexo = Database['public']['Tables']['anexos']['Row']
+export type Utilizacao = Database['public']['Tables']['utilizacoes']['Row']
 export type RegistoAuditoria = Database['public']['Tables']['auditoria']['Row']

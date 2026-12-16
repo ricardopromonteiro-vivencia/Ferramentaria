@@ -17,6 +17,7 @@ import { Categorias } from './pages/ferramentas/Categorias'
 import { FichaFerramenta } from './pages/ferramentas/FichaFerramenta'
 import { EditarFerramenta, NovaFerramenta } from './pages/ferramentas/FormularioFerramenta'
 import { ListaFerramentas } from './pages/ferramentas/ListaFerramentas'
+import { MinhasFerramentas } from './pages/MinhasFerramentas'
 import { Perfil } from './pages/Perfil'
 import { Utilizadores } from './pages/Utilizadores'
 
@@ -29,7 +30,6 @@ const queryClient = new QueryClient({
 // As páginas provisórias são substituídas nas tasks seguintes.
 const provisorias: Array<{ rota: string; titulo: string; descricao: string }> = [
   { rota: '/ler', titulo: 'Ler código', descricao: 'Leitura de QR, código de barras ou tag NFC.' },
-  { rota: '/minhas', titulo: 'As minhas ferramentas', descricao: 'Ferramentas que tem em sua posse.' },
   { rota: '/reservas', titulo: 'Reservas', descricao: 'Reservas informativas de ferramentas.' },
   { rota: '/painel', titulo: 'Dashboard', descricao: 'Análise de utilização das ferramentas.' },
   { rota: '/vencimentos', titulo: 'A vencer e vencidos', descricao: 'Inspeções, licenças e manutenções.' },
@@ -75,6 +75,7 @@ export default function App() {
             <Route element={<RotaProtegida><LayoutAutenticado /></RotaProtegida>}>
               <Route index element={<Inicio />} />
               <Route path="perfil" element={<Perfil />} />
+              <Route path="minhas" element={<MinhasFerramentas />} />
               <Route path="ferramentas" element={<ListaFerramentas />} />
               <Route path="ferramentas/:id" element={<FichaFerramenta />} />
               <Route

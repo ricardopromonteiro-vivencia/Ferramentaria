@@ -17,6 +17,9 @@ import {
 } from '../../components/ui'
 import { FotoPrincipal } from '../../features/anexos/FotoPrincipal'
 import { SeparadorAnexos } from '../../features/anexos/SeparadorAnexos'
+import { useUtilizacoesFerramenta } from '../../features/utilizacoes/api'
+import { AcoesUtilizacao } from '../../features/utilizacoes/AcoesUtilizacao'
+import { SeparadorUtilizacao } from '../../features/utilizacoes/SeparadorUtilizacao'
 import { useArquivarFerramenta, useFerramenta, useRemoverFerramenta } from '../../features/ferramentas/api'
 import {
   etiquetaEstado,
@@ -42,6 +45,7 @@ export function FichaFerramenta() {
   const { perfil } = useAuth()
   const gestor = eGestor(perfil?.papel)
   const { data: f, isPending, error } = useFerramenta(id)
+  const { data: utilizacoes = [] } = useUtilizacoesFerramenta(id)
   const remover = useRemoverFerramenta()
   const arquivar = useArquivarFerramenta()
   const [parametros, setParametros] = useSearchParams()
@@ -63,6 +67,7 @@ export function FichaFerramenta() {
   }
 
   const etiqueta = etiquetaEstado(f)
+  const aberta = utilizacoes.find((u) => !u.devolvido_em)
 
   function executarRemover() {
     if (!f) return
@@ -137,6 +142,10 @@ export function FichaFerramenta() {
             id: 'resumo',
             rotulo: 'Resumo',
             conteudo: (
+      <div className="flex flex-col gap-6">
+      {perfil && (
+        <AcoesUtilizacao ferramenta={f} aberta={aberta} perfil={perfil} aoMensagem={setMensagem} />
+      )}
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader titulo="Resumo" />
@@ -200,7 +209,13 @@ export function FichaFerramenta() {
         </Card>
         </div>
       </div>
+      </div>
             ),
+          },
+          {
+            id: 'utilizacao',
+            rotulo: 'Utilização',
+            conteudo: <SeparadorUtilizacao ferramentaId={f.id} />,
           },
           {
             id: 'anexos',

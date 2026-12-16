@@ -70,6 +70,18 @@ Os metadados das fotografias (incluindo localização GPS) são removidos.
 2. Em Supabase > Storage, confirme os ficheiros em `fotos/<id da ferramenta>/` e `anexos/<id da ferramenta>/`.
 3. Entre com um utilizador: vê e abre os ficheiros, mas não tem botões para carregar ou remover.
 
+## 3d. Migração da Task 6 (levantamento, devolução e atribuição)
+
+Execute `supabase/migrations/20261215000004_utilizacoes.sql` e depois o teste `supabase/tests/0004_utilizacoes.sql`.
+
+Cria:
+
+- Tabela `utilizacoes`: cada linha é um período em que um utilizador teve a ferramenta (início, devolução prevista ou indeterminada, devolução e notas). Está sob auditoria.
+- Um índice único garante no máximo uma utilização aberta por ferramenta, mesmo com pedidos simultâneos.
+- Funções `levantar_ferramenta`, `devolver_ferramenta` e `atribuir_ferramenta`. São a única forma de mudar a posse: a tabela só aceita leitura direta.
+- Regras: qualquer utilizador ativo levanta para si e devolve o que tem; administrador e responsável atribuem, transferem e devolvem por outros. Ferramentas arquivadas ou indisponíveis não se levantam.
+- Todos os utilizadores ativos veem quem tem cada ferramenta e a data prevista de devolução, para saberem quando fica livre.
+
 ## 4. Autenticação
 
 Authentication > Sign In / Providers > **Email**:
