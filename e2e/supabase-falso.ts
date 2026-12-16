@@ -121,6 +121,6 @@ export async function simularSupabase(page: Page, papel: Papel = 'utilizador'): 
 export async function iniciarSessao(page: Page): Promise<void> {
   await page.goto('/entrar')
   await page.getByLabel('Email').fill('ana@cimertex.pt')
-  await page.getByLabel('Palavra-passe').fill(PALAVRA_PASSE_CORRETA)
+  await page.getByLabel('Palavra-passe', { exact: true }).fill(PALAVRA_PASSE_CORRETA)
   await page.getByRole('button', { name: 'Entrar' }).click()
 }

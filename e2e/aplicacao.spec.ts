@@ -23,9 +23,23 @@ test.describe('Sem sessão', () => {
   test('mostra em português o erro de credenciais', async ({ page }) => {
     await page.goto('/entrar')
     await page.getByLabel('Email').fill('ana@cimertex.pt')
-    await page.getByLabel('Palavra-passe').fill('errada')
+    await page.getByLabel('Palavra-passe', { exact: true }).fill('errada')
     await page.getByRole('button', { name: 'Entrar' }).click()
     await expect(page.getByRole('alert')).toHaveText('Email ou palavra-passe incorretos.')
+  })
+
+  test('o olho mostra e esconde a palavra-passe, no login e no registo', async ({ page }) => {
+    for (const rota of ['/entrar', '/registar']) {
+      await page.goto(rota)
+      const campo = page.getByLabel('Palavra-passe', { exact: true })
+      await campo.fill('segredo123')
+      await expect(campo).toHaveAttribute('type', 'password')
+      await page.getByRole('button', { name: 'Mostrar palavra-passe' }).first().click()
+      await expect(campo).toHaveAttribute('type', 'text')
+      await expect(campo).toHaveValue('segredo123')
+      await page.getByRole('button', { name: 'Esconder palavra-passe' }).first().click()
+      await expect(campo).toHaveAttribute('type', 'password')
+    }
   })
 })
 

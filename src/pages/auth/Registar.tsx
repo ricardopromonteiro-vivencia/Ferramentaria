@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { AuthLayout } from '../../auth/AuthLayout'
 import { useAuth } from '../../auth/contexto'
-import { Button, classesBotao, Input } from '../../components/ui'
+import { Button, classesBotao, Input, InputPalavraPasse } from '../../components/ui'
 import {
   MIN_PALAVRA_PASSE,
   validarConfirmacao,
@@ -93,18 +93,16 @@ export function Registar() {
           onChange={(e) => setEmail(e.target.value)}
           erro={erros.email}
         />
-        <Input
+        <InputPalavraPasse
           rotulo="Palavra-passe"
-          type="password"
           autoComplete="new-password"
           value={palavraPasse}
           onChange={(e) => setPalavraPasse(e.target.value)}
           erro={erros.palavraPasse}
           ajuda={`Mínimo de ${MIN_PALAVRA_PASSE} caracteres, com letras e números.`}
         />
-        <Input
+        <InputPalavraPasse
           rotulo="Confirmar palavra-passe"
-          type="password"
           autoComplete="new-password"
           value={confirmacao}
           onChange={(e) => setConfirmacao(e.target.value)}

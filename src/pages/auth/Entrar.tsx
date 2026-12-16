@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { AuthLayout } from '../../auth/AuthLayout'
 import { useAuth } from '../../auth/contexto'
-import { Button, Input } from '../../components/ui'
+import { Button, Input, InputPalavraPasse } from '../../components/ui'
 import { validarEmail } from '../../lib/validacao'
 
 export function Entrar() {
@@ -61,9 +61,8 @@ export function Entrar() {
           onChange={(e) => setEmail(e.target.value)}
           erro={erros.email}
         />
-        <Input
+        <InputPalavraPasse
           rotulo="Palavra-passe"
-          type="password"
           autoComplete="current-password"
           value={palavraPasse}
           onChange={(e) => setPalavraPasse(e.target.value)}
