@@ -11,6 +11,7 @@ export type MotivoIndisponibilidade = 'em_reparacao' | 'abatida' | 'perdida' | '
 export type EstadoConservacao = 'novo' | 'bom' | 'razoavel' | 'mau'
 export type TipoIdentificacao = 'qr' | 'barras' | 'nfc'
 export type AcaoAuditoria = 'inserir' | 'alterar' | 'remover'
+export type TipoAnexo = 'foto' | 'certificado' | 'manual' | 'outro'
 
 type Json = string | number | boolean | null | { [k: string]: Json | undefined } | Json[]
 
@@ -79,7 +80,6 @@ export type Database = {
           peso_kg?: number | null
           estado_conservacao?: EstadoConservacao
           observacoes?: string | null
-          foto_path?: string | null
         }
         Update: {
           nome?: string
@@ -91,7 +91,6 @@ export type Database = {
           peso_kg?: number | null
           estado_conservacao?: EstadoConservacao
           observacoes?: string | null
-          foto_path?: string | null
         }
         Relationships: [
           {
@@ -113,6 +112,47 @@ export type Database = {
             columns: ['criado_por']
             isOneToOne: false
             referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      anexos: {
+        Row: {
+          id: string
+          ferramenta_id: string
+          tipo: TipoAnexo
+          nome: string
+          descricao: string | null
+          bucket: 'fotos' | 'anexos'
+          caminho: string
+          caminho_miniatura: string | null
+          mime: string
+          tamanho_bytes: number
+          largura: number | null
+          altura: number | null
+          carregado_por: string | null
+          criado_em: string
+        }
+        Insert: {
+          ferramenta_id: string
+          tipo: TipoAnexo
+          nome: string
+          descricao?: string | null
+          bucket: 'fotos' | 'anexos'
+          caminho: string
+          caminho_miniatura?: string | null
+          mime: string
+          tamanho_bytes: number
+          largura?: number | null
+          altura?: number | null
+        }
+        Update: { descricao?: string | null }
+        Relationships: [
+          {
+            foreignKeyName: 'anexos_ferramenta_id_fkey'
+            columns: ['ferramenta_id']
+            isOneToOne: false
+            referencedRelation: 'ferramentas'
             referencedColumns: ['id']
           },
         ]
@@ -146,6 +186,7 @@ export type Database = {
       remover_ferramenta: { Args: { p_id: string }; Returns: 'removida' | 'arquivada' }
       arquivar_ferramenta: { Args: { p_id: string }; Returns: undefined }
       restaurar_ferramenta: { Args: { p_id: string }; Returns: undefined }
+      definir_foto_principal: { Args: { p_anexo: string }; Returns: undefined }
     }
     Enums: {
       papel: Papel
@@ -153,6 +194,7 @@ export type Database = {
       motivo_indisponibilidade: MotivoIndisponibilidade
       estado_conservacao: EstadoConservacao
       tipo_identificacao: TipoIdentificacao
+      tipo_anexo: TipoAnexo
     }
     CompositeTypes: { [_ in never]: never }
   }
@@ -162,4 +204,5 @@ export type Perfil = Database['public']['Tables']['perfis']['Row']
 export type Categoria = Database['public']['Tables']['categorias']['Row']
 export type FerramentaRow = Database['public']['Tables']['ferramentas']['Row']
 export type FerramentaInsert = Database['public']['Tables']['ferramentas']['Insert']
+export type Anexo = Database['public']['Tables']['anexos']['Row']
 export type RegistoAuditoria = Database['public']['Tables']['auditoria']['Row']

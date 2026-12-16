@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { eGestor } from '../../app/navegacao'
 import { formatarDataHora } from '../../lib/datas'
 import { useAuth } from '../../auth/contexto'
@@ -13,7 +13,10 @@ import {
   Dialogo,
   PageHeader,
   StatusBadge,
+  Tabs,
 } from '../../components/ui'
+import { FotoPrincipal } from '../../features/anexos/FotoPrincipal'
+import { SeparadorAnexos } from '../../features/anexos/SeparadorAnexos'
 import { useArquivarFerramenta, useFerramenta, useRemoverFerramenta } from '../../features/ferramentas/api'
 import {
   etiquetaEstado,
@@ -41,6 +44,8 @@ export function FichaFerramenta() {
   const { data: f, isPending, error } = useFerramenta(id)
   const remover = useRemoverFerramenta()
   const arquivar = useArquivarFerramenta()
+  const [parametros, setParametros] = useSearchParams()
+  const separador = parametros.get('separador') ?? 'resumo'
   const [confirmarRemover, setConfirmarRemover] = useState(false)
   const [mensagem, setMensagem] = useState<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null)
 
@@ -124,6 +129,14 @@ export function FichaFerramenta() {
         </Aviso>
       )}
 
+      <Tabs
+        ativo={separador}
+        aoMudar={(s) => setParametros(s === 'resumo' ? {} : { separador: s }, { replace: true })}
+        separadores={[
+          {
+            id: 'resumo',
+            rotulo: 'Resumo',
+            conteudo: (
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader titulo="Resumo" />
@@ -165,6 +178,10 @@ export function FichaFerramenta() {
           </CardBody>
         </Card>
 
+        <div className="flex flex-col gap-6">
+        <Card className="overflow-hidden">
+          <FotoPrincipal caminho={f.foto_path} nome={f.nome} />
+        </Card>
         <Card>
           <CardHeader titulo="Registo" />
           <CardBody>
@@ -181,7 +198,24 @@ export function FichaFerramenta() {
             </dl>
           </CardBody>
         </Card>
+        </div>
       </div>
+            ),
+          },
+          {
+            id: 'anexos',
+            rotulo: 'Fotos e anexos',
+            conteudo: (
+              <SeparadorAnexos
+                ferramentaId={f.id}
+                nomeFerramenta={f.nome}
+                fotoPrincipal={f.foto_path}
+                podeGerir={gestor}
+              />
+            ),
+          },
+        ]}
+      />
 
       <Dialogo
         aberto={confirmarRemover}

@@ -43,6 +43,33 @@ Cria:
 - Disponibilidade e posse só mudam através de funções da aplicação (tasks seguintes), nunca por edição direta.
 - Funções `remover_ferramenta` (apaga se não tiver histórico, arquiva se tiver), `arquivar_ferramenta` e `restaurar_ferramenta`.
 
+## 3c. Migração da Task 5 (fotos e anexos)
+
+Execute `supabase/migrations/20261215000003_fotos_e_anexos.sql` e depois o teste `supabase/tests/0003_anexos_rls.sql`.
+
+Cria:
+
+- Buckets privados no Storage: `fotos` (WebP ou JPEG, máx. 2 MB) e `anexos` (PDF, Word, Excel, texto e imagens, máx. 20 MB). Os ficheiros são abertos com ligações temporárias de 1 hora.
+- Tabela `anexos`, com auditoria. A primeira foto passa automaticamente a principal; ao remover a principal, a seguinte toma o lugar.
+- Ferramentas com anexos são arquivadas em vez de apagadas.
+- Regras: qualquer utilizador ativo vê fotos e documentos; só administrador e responsável carregam e removem.
+
+As imagens são otimizadas no browser antes de carregar:
+
+| Tipo | Lado máximo | Formato | Tamanho típico |
+| --- | --- | --- | --- |
+| Fotografia | 1280 px | WebP (JPEG em browsers antigos) | 100 a 200 KB |
+| Miniatura (listas) | 320 px | WebP | 4 a 15 KB |
+| Imagem de documento | 2000 px | WebP | 300 a 600 KB |
+
+Os metadados das fotografias (incluindo localização GPS) são removidos.
+
+**Verificação manual do Storage** (as políticas do Storage não são cobertas pelo teste SQL):
+
+1. Com um responsável, abra uma ferramenta, separador "Fotos e anexos", e carregue uma fotografia e um PDF.
+2. Em Supabase > Storage, confirme os ficheiros em `fotos/<id da ferramenta>/` e `anexos/<id da ferramenta>/`.
+3. Entre com um utilizador: vê e abre os ficheiros, mas não tem botões para carregar ou remover.
+
 ## 4. Autenticação
 
 Authentication > Sign In / Providers > **Email**:

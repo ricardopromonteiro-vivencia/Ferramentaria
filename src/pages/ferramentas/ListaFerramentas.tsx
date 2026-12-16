@@ -14,6 +14,8 @@ import {
   StatusBadge,
   type Coluna,
 } from '../../components/ui'
+import { useUrlsAssinadas } from '../../features/anexos/api'
+import { caminhoMiniatura } from '../../features/anexos/ficheiros'
 import { useCategorias, useFerramentas } from '../../features/ferramentas/api'
 import {
   FILTRO_FERRAMENTAS_INICIAL,
@@ -23,7 +25,15 @@ import {
 import { etiquetaEstado, localizacao, ROTULOS_DISPONIBILIDADE, type Ferramenta } from '../../features/ferramentas/modelo'
 import type { Disponibilidade } from '../../lib/database.types'
 
-const colunas: Coluna<Ferramenta>[] = [
+function Miniatura({ url, nome }: { url?: string; nome: string }) {
+  return (
+    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-base bg-fundo">
+      {url && <img src={url} alt={`Fotografia de ${nome}`} className="h-full w-full object-cover" loading="lazy" />}
+    </div>
+  )
+}
+
+const colunasBase: Coluna<Ferramenta>[] = [
   {
     chave: 'codigo',
     titulo: 'Código',
@@ -56,6 +66,21 @@ export function ListaFerramentas() {
   const [filtro, setFiltro] = useState<FiltroFerramentas>(FILTRO_FERRAMENTAS_INICIAL)
 
   const filtradas = useMemo(() => filtrarFerramentas(ferramentas, filtro), [ferramentas, filtro])
+  const { data: miniaturas = {} } = useUrlsAssinadas(
+    'fotos',
+    filtradas.map((f) => (f.foto_path ? caminhoMiniatura(f.foto_path) : '')),
+  )
+  const urlMiniatura = (f: Ferramenta) => (f.foto_path ? miniaturas[caminhoMiniatura(f.foto_path)] : undefined)
+  const colunas: Coluna<Ferramenta>[] = [
+    {
+      chave: 'foto',
+      titulo: 'Foto',
+      ocultarEmCartao: true,
+      className: 'w-16',
+      render: (f) => <Miniatura url={urlMiniatura(f)} nome={f.nome} />,
+    },
+    ...colunasBase,
+  ]
   const totalVisivel = ferramentas.filter((f) => f.arquivada === filtro.arquivadas).length
 
   const alterar = <K extends keyof FiltroFerramentas>(chave: K, valor: FiltroFerramentas[K]) =>
@@ -143,7 +168,12 @@ export function ListaFerramentas() {
             colunas={colunas}
             linhas={filtradas}
             chaveLinha={(f) => f.id}
-            tituloCartao={(f) => f.nome}
+            tituloCartao={(f) => (
+              <span className="flex items-center gap-3">
+                <Miniatura url={urlMiniatura(f)} nome={f.nome} />
+                {f.nome}
+              </span>
+            )}
             aoClicar={(f) => navegar(`/ferramentas/${f.id}`)}
             aCarregar={isPending}
             vazio={

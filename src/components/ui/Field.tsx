@@ -1,10 +1,5 @@
 import { useId } from 'react'
-import type {
-  InputHTMLAttributes,
-  ReactNode,
-  SelectHTMLAttributes,
-  TextareaHTMLAttributes,
-} from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 
 const baseControlo =
@@ -59,7 +54,7 @@ export function Input({
   className,
   id: idExterno,
   ...props
-}: Comum & InputHTMLAttributes<HTMLInputElement>) {
+}: Comum & ComponentProps<'input'>) {
   const idGerado = useId()
   const id = idExterno ?? idGerado
   return (
@@ -85,7 +80,7 @@ export function Select({
   children,
   id: idExterno,
   ...props
-}: Comum & SelectHTMLAttributes<HTMLSelectElement>) {
+}: Comum & ComponentProps<'select'>) {
   const idGerado = useId()
   const id = idExterno ?? idGerado
   return (
@@ -112,7 +107,7 @@ export function Textarea({
   className,
   id: idExterno,
   ...props
-}: Comum & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+}: Comum & ComponentProps<'textarea'>) {
   const idGerado = useId()
   const id = idExterno ?? idGerado
   return (

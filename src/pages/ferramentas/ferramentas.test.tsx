@@ -24,6 +24,10 @@ const ferramentas = [
   }),
 ]
 
+vi.mock('../../features/anexos/api', () => ({
+  useUrlsAssinadas: () => ({ data: {} }),
+}))
+
 vi.mock('../../features/ferramentas/api', () => ({
   useFerramentas: () => ({ data: ferramentas, isPending: false, error: null }),
   useCategorias: () => ({
