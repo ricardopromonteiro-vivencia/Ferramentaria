@@ -1,7 +1,10 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { addDays } from 'date-fns'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Aviso, Card, CardBody, CardHeader, Input, PageHeader, Select } from '../components/ui'
+import { BotaoPdf } from '../features/exportacao/BotoesExportar'
+import { nomeFicheiro } from '../features/exportacao/tabela'
 import { useDashboard } from '../features/dashboard/api'
 import {
   formatarPercentagem,
@@ -239,7 +242,26 @@ export function Painel() {
 
   return (
     <>
-      <PageHeader titulo="Dashboard" descricao="Análise de utilização das ferramentas." />
+      <PageHeader
+        titulo="Dashboard"
+        descricao="Análise de utilização das ferramentas."
+        acoes={
+          <BotaoPdf
+            rotulo="Relatório em PDF"
+            desativado={!data}
+            gerar={async () => {
+              const [{ gerarPdf }, { documentoDashboard }] = await Promise.all([
+                import('../features/exportacao/pdf'),
+                import('../features/exportacao/documentos'),
+              ])
+              const texto = periodo
+                ? `${formatarData(periodo.desde)} a ${formatarData(addDays(periodo.ate, -1))}`
+                : ''
+              return { blob: await gerarPdf(documentoDashboard(data!, texto)), nome: nomeFicheiro('relatorio-utilizacao', 'pdf') }
+            }}
+          />
+        }
+      />
       <Card className="mb-6">
         <div className="grid gap-3 px-4 py-4 sm:grid-cols-3 sm:px-5">
           <Select rotulo="Período" value={escolha} onChange={(e) => setEscolha(e.target.value as PredefinicaoPeriodo)}>

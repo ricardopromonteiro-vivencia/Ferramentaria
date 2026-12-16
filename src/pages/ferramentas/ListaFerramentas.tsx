@@ -14,6 +14,9 @@ import {
   StatusBadge,
   type Coluna,
 } from '../../components/ui'
+import { BotoesExportar } from '../../features/exportacao/BotoesExportar'
+import { tabelaFerramentas } from '../../features/exportacao/dados'
+import { descreverFiltroFerramentas } from '../../features/exportacao/documentos'
 import { useUrlsAssinadas } from '../../features/anexos/api'
 import { caminhoMiniatura } from '../../features/anexos/ficheiros'
 import { useCategorias, useFerramentas } from '../../features/ferramentas/api'
@@ -112,6 +115,19 @@ export function ListaFerramentas() {
         <CardHeader
           titulo={filtro.arquivadas ? 'Ferramentas arquivadas' : 'Inventário'}
           descricao={`${filtradas.length} de ${totalVisivel} ferramentas`}
+          acoes={
+            gestor && (
+              <BotoesExportar
+                desativado={filtradas.length === 0}
+                obter={() =>
+                  tabelaFerramentas(
+                    filtradas,
+                    descreverFiltroFerramentas(filtro, categorias.find((c) => c.id === filtro.categoriaId)?.nome),
+                  )
+                }
+              />
+            )
+          }
         />
         <div className="grid gap-3 border-b border-linha px-4 py-4 sm:grid-cols-2 sm:px-5 lg:grid-cols-4">
           <Input

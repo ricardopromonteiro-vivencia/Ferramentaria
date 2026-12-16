@@ -20,6 +20,7 @@ import { EditarFerramenta, NovaFerramenta } from './pages/ferramentas/Formulario
 import { ListaFerramentas } from './pages/ferramentas/ListaFerramentas'
 import { MinhasFerramentas } from './pages/MinhasFerramentas'
 import { Etiquetas } from './pages/Etiquetas'
+import { Exportar } from './pages/Exportar'
 import { Ler } from './pages/Ler'
 import { Notificacoes } from './pages/Notificacoes'
 import { Perfil } from './pages/Perfil'
@@ -89,6 +90,10 @@ export default function App() {
               <Route
                 path="etiquetas"
                 element={<ExigirPapel papeis={GESTAO}><Etiquetas /></ExigirPapel>}
+              />
+              <Route
+                path="exportar"
+                element={<ExigirPapel papeis={GESTAO}><Exportar /></ExigirPapel>}
               />
               <Route path="ferramentas" element={<ListaFerramentas />} />
               <Route path="ferramentas/:id" element={<FichaFerramenta />} />

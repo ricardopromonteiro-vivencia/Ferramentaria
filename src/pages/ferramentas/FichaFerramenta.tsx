@@ -24,6 +24,10 @@ import { SeparadorReservas } from '../../features/reservas/SeparadorReservas'
 import { CartaoCodigo } from '../../features/etiquetas/CartaoCodigo'
 import { AcoesEstado } from '../../features/estado/AcoesEstado'
 import { SeparadorEstado } from '../../features/estado/SeparadorEstado'
+import { BotaoPdf } from '../../features/exportacao/BotoesExportar'
+import { nomeFicheiro } from '../../features/exportacao/tabela'
+import { useHistoricoEstado } from '../../features/estado/api'
+import { useEventosFerramenta } from '../../features/manutencao/api'
 import { useUtilizacoesFerramenta } from '../../features/utilizacoes/api'
 import { AcoesUtilizacao } from '../../features/utilizacoes/AcoesUtilizacao'
 import { SeparadorUtilizacao } from '../../features/utilizacoes/SeparadorUtilizacao'
@@ -53,6 +57,8 @@ export function FichaFerramenta() {
   const gestor = eGestor(perfil?.papel)
   const { data: f, isPending, error } = useFerramenta(id)
   const { data: utilizacoes = [] } = useUtilizacoesFerramenta(id)
+  const { data: eventosManutencao = [] } = useEventosFerramenta(id)
+  const { data: eventosEstado = [] } = useHistoricoEstado(id)
   const remover = useRemoverFerramenta()
   const arquivar = useArquivarFerramenta()
   const [parametros, setParametros] = useSearchParams()
@@ -124,6 +130,17 @@ export function FichaFerramenta() {
               <Link to={`/ferramentas/${f.id}/editar`} className={classesBotao('primario')}>
                 Editar
               </Link>
+              <BotaoPdf
+                rotulo="Ficha em PDF"
+                gerar={async () => {
+                  const [{ gerarPdf }, { documentoFerramenta }] = await Promise.all([
+                    import('../../features/exportacao/pdf'),
+                    import('../../features/exportacao/documentos'),
+                  ])
+                  const blob = await gerarPdf(documentoFerramenta(f, utilizacoes, eventosManutencao, eventosEstado))
+                  return { blob, nome: nomeFicheiro(`ficha-${f.codigo_interno}`, 'pdf') }
+                }}
+              />
               <Link to={`/auditoria?ferramenta=${f.id}`} className={classesBotao('secundario')}>
                 Auditoria
               </Link>

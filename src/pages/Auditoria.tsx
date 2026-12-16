@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Aviso, Button, Card, CardHeader, Input, PageHeader, Select } from '../components/ui'
+import { BotoesExportar } from '../features/exportacao/BotoesExportar'
+import { tabelaAuditoria } from '../features/exportacao/dados'
+import { descreverFiltroAuditoria } from '../features/exportacao/documentos'
+import { obterAuditoria } from '../features/exportacao/obter'
 import { useAuditoria } from '../features/auditoria/api'
 import { ItemAuditoria } from '../features/auditoria/ItemAuditoria'
 import {
@@ -55,17 +59,32 @@ export function Auditoria() {
           titulo="Alterações"
           descricao={isPending ? 'A carregar...' : `${total} ${total === 1 ? 'registo' : 'registos'}`}
           acoes={
-            haFiltros(filtro) && (
-              <Button
-                variante="secundario"
-                onClick={() => {
-                  setFiltro(FILTRO_AUDITORIA_INICIAL)
-                  setPagina(0)
-                }}
-              >
-                Limpar filtros
-              </Button>
-            )
+            <div className="flex flex-wrap items-start gap-3">
+              {haFiltros(filtro) && (
+                <Button
+                  variante="secundario"
+                  onClick={() => {
+                    setFiltro(FILTRO_AUDITORIA_INICIAL)
+                    setPagina(0)
+                  }}
+                >
+                  Limpar filtros
+                </Button>
+              )}
+              <BotoesExportar
+                desativado={total === 0}
+                obter={async () =>
+                  tabelaAuditoria(
+                    await obterAuditoria(filtro),
+                    resolvedores,
+                    descreverFiltroAuditoria(filtro, {
+                      autor: utilizadores.find((u) => u.id === filtro.autor)?.nome,
+                      ferramenta: ferramentas.find((x) => x.id === filtro.ferramenta)?.nome,
+                    }),
+                  )
+                }
+              />
+            </div>
           }
         />
         <div className="grid gap-3 border-b border-linha px-4 py-4 sm:grid-cols-2 sm:px-5 lg:grid-cols-3">
