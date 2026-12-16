@@ -17,6 +17,7 @@ import {
 } from '../../components/ui'
 import { FotoPrincipal } from '../../features/anexos/FotoPrincipal'
 import { SeparadorAnexos } from '../../features/anexos/SeparadorAnexos'
+import { CartaoCodigo } from '../../features/etiquetas/CartaoCodigo'
 import { useUtilizacoesFerramenta } from '../../features/utilizacoes/api'
 import { AcoesUtilizacao } from '../../features/utilizacoes/AcoesUtilizacao'
 import { SeparadorUtilizacao } from '../../features/utilizacoes/SeparadorUtilizacao'
@@ -191,6 +192,7 @@ export function FichaFerramenta() {
         <Card className="overflow-hidden">
           <FotoPrincipal caminho={f.foto_path} nome={f.nome} />
         </Card>
+        {gestor && <CartaoCodigo ferramenta={f} aoMensagem={setMensagem} />}
         <Card>
           <CardHeader titulo="Registo" />
           <CardBody>

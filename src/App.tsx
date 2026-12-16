@@ -18,6 +18,8 @@ import { FichaFerramenta } from './pages/ferramentas/FichaFerramenta'
 import { EditarFerramenta, NovaFerramenta } from './pages/ferramentas/FormularioFerramenta'
 import { ListaFerramentas } from './pages/ferramentas/ListaFerramentas'
 import { MinhasFerramentas } from './pages/MinhasFerramentas'
+import { Etiquetas } from './pages/Etiquetas'
+import { Ler } from './pages/Ler'
 import { Perfil } from './pages/Perfil'
 import { Utilizadores } from './pages/Utilizadores'
 
@@ -29,7 +31,6 @@ const queryClient = new QueryClient({
 
 // As páginas provisórias são substituídas nas tasks seguintes.
 const provisorias: Array<{ rota: string; titulo: string; descricao: string }> = [
-  { rota: '/ler', titulo: 'Ler código', descricao: 'Leitura de QR, código de barras ou tag NFC.' },
   { rota: '/reservas', titulo: 'Reservas', descricao: 'Reservas informativas de ferramentas.' },
   { rota: '/painel', titulo: 'Dashboard', descricao: 'Análise de utilização das ferramentas.' },
   { rota: '/vencimentos', titulo: 'A vencer e vencidos', descricao: 'Inspeções, licenças e manutenções.' },
@@ -76,6 +77,11 @@ export default function App() {
               <Route index element={<Inicio />} />
               <Route path="perfil" element={<Perfil />} />
               <Route path="minhas" element={<MinhasFerramentas />} />
+              <Route path="ler" element={<Ler />} />
+              <Route
+                path="etiquetas"
+                element={<ExigirPapel papeis={GESTAO}><Etiquetas /></ExigirPapel>}
+              />
               <Route path="ferramentas" element={<ListaFerramentas />} />
               <Route path="ferramentas/:id" element={<FichaFerramenta />} />
               <Route

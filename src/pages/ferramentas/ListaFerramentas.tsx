@@ -94,6 +94,9 @@ export function ListaFerramentas() {
         acoes={
           gestor && (
             <>
+              <Link to="/etiquetas" className={classesBotao('secundario')}>
+                Etiquetas
+              </Link>
               <Link to="/ferramentas/categorias" className={classesBotao('secundario')}>
                 Categorias
               </Link>

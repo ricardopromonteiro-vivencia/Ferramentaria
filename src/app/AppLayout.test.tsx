@@ -32,6 +32,14 @@ describe('AppLayout', () => {
     expect(nav.queryByRole('link', { name: 'Utilizadores' })).not.toBeInTheDocument()
   })
 
+  it('as etiquetas são só para a gestão', () => {
+    expect(montar('utilizador').queryByRole('link', { name: 'Etiquetas' })).not.toBeInTheDocument()
+  })
+
+  it('o responsável vê as etiquetas', () => {
+    expect(montar('responsavel').getByRole('link', { name: 'Etiquetas' })).toBeInTheDocument()
+  })
+
   it('administrador vê a gestão de utilizadores', () => {
     const nav = montar('administrador')
     expect(nav.getByRole('link', { name: 'Utilizadores' })).toBeInTheDocument()

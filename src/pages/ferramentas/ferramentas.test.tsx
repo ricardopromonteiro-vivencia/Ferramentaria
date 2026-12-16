@@ -114,6 +114,11 @@ describe('NovaFerramenta', () => {
     expect(await screen.findByText('Ficha aberta')).toBeInTheDocument()
   })
 
+  it('vindo da leitura de um código desconhecido, preenche o ID de rastreamento', () => {
+    montar(<NovaFerramenta />, 'responsavel', '/?codigo=5601234567890')
+    expect(screen.getByLabelText(/^ID de rastreamento/)).toHaveValue('5601234567890')
+  })
+
   it('mostra o erro de código duplicado no campo', async () => {
     criar.mockRejectedValue(
       new ErroApp({ code: '23505', message: 'duplicate key value violates unique constraint "ferramentas_codigo_unico"' }),

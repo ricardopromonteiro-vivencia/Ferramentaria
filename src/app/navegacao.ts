@@ -40,6 +40,7 @@ export const NAVEGACAO: ItemNavegacao[] = [
   { rota: '/reservas', rotulo: 'Reservas', papeis: TODOS },
   { rota: '/painel', rotulo: 'Dashboard', papeis: GESTAO },
   { rota: '/vencimentos', rotulo: 'A vencer e vencidos', papeis: GESTAO },
+  { rota: '/etiquetas', rotulo: 'Etiquetas', papeis: GESTAO },
   { rota: '/auditoria', rotulo: 'Auditoria', papeis: GESTAO },
   { rota: '/utilizadores', rotulo: 'Utilizadores', papeis: ['administrador'] },
   { rota: '/perfil', rotulo: 'O meu perfil', papeis: TODOS },

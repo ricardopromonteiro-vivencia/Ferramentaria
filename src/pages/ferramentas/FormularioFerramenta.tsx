@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   Aviso,
   Button,
@@ -184,6 +184,9 @@ export function NovaFerramenta() {
   const navegar = useNavigate()
   const { data: categorias = [], isPending } = useCategorias()
   const criar = useCriarFerramenta()
+  // Vindo da leitura de um código desconhecido: preenche o ID de rastreamento
+  const [params] = useSearchParams()
+  const codigoLido = params.get('codigo')?.trim() ?? ''
 
   if (isPending) return <p className="text-sm text-texto-suave">A carregar...</p>
 
@@ -191,7 +194,7 @@ export function NovaFerramenta() {
     <>
       <PageHeader titulo="Nova ferramenta" descricao="Os campos marcados como obrigatórios têm de ser preenchidos." />
       <Formulario
-        inicial={VALORES_VAZIOS}
+        inicial={{ ...VALORES_VAZIOS, id_rastreamento: codigoLido }}
         categorias={categorias}
         aGuardar={criar.isPending}
         textoGuardar="Criar ferramenta"
