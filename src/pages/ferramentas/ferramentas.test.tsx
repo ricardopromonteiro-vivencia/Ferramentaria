@@ -7,7 +7,7 @@ import { ErroApp } from '../../lib/erros'
 import { authTeste, perfilTeste } from '../../test/auth'
 import { ComAuth } from '../../test/ComAuth'
 import { ferramentaTeste } from '../../test/ferramentas'
-import { NovaFerramenta } from './FormularioFerramenta'
+import { EditarFerramenta, NovaFerramenta } from './FormularioFerramenta'
 import { ListaFerramentas } from './ListaFerramentas'
 
 const criar = vi.fn()
@@ -36,6 +36,8 @@ vi.mock('../../features/ferramentas/api', () => ({
     error: null,
   }),
   useCriarFerramenta: () => ({ mutateAsync: criar, isPending: false }),
+  useFerramenta: () => ({ data: ferramentas[0], isPending: false, error: null }),
+  useAtualizarFerramenta: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))
 
 function montar(ui: ReactElement, papel: 'utilizador' | 'responsavel' = 'utilizador', rota = '/') {
@@ -78,6 +80,14 @@ describe('ListaFerramentas', () => {
     expect(screen.getByText('1 de 2 ferramentas')).toBeInTheDocument()
     await userEvent.click(within(screen.getByRole('table')).getByText('Multímetro'))
     expect(screen.getByText('Ficha aberta')).toBeInTheDocument()
+  })
+})
+
+describe('EditarFerramenta', () => {
+  it('o estado de conservação só se altera na ficha, para ficar no histórico', () => {
+    montar(<EditarFerramenta />, 'responsavel')
+    expect(screen.getByLabelText('Estado de conservação')).toBeDisabled()
+    expect(screen.getByText(/Registar conservação na ficha/)).toBeInTheDocument()
   })
 })
 

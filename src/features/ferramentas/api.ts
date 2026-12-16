@@ -62,7 +62,18 @@ export function useAtualizarFerramenta() {
   const invalidar = useInvalidarFerramentas()
   return useMutation({
     mutationFn: async ({ id, dados }: { id: string; dados: FerramentaInsert }) => {
-      const { error } = await supabase.from('ferramentas').update(dados).eq('id', id).select('id').single()
+      // O estado de conservação só se altera pelo registo de estado, para ficar no histórico
+      const edicao = {
+        nome: dados.nome,
+        categoria_id: dados.categoria_id,
+        codigo_interno: dados.codigo_interno,
+        id_rastreamento: dados.id_rastreamento,
+        tipo_identificacao: dados.tipo_identificacao,
+        local_fisico: dados.local_fisico,
+        peso_kg: dados.peso_kg,
+        observacoes: dados.observacoes,
+      }
+      const { error } = await supabase.from('ferramentas').update(edicao).eq('id', id).select('id').single()
       if (error) throw new ErroApp(error)
     },
     onSuccess: () => void invalidar(),

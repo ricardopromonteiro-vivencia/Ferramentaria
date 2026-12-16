@@ -90,6 +90,18 @@ Execute `supabase/migrations/20261215000005_transferencia_direta.sql` e depois o
 - A aplicação indica à base de dados quem viu como detentor. Se a ferramenta tiver mudado de mãos entretanto, o pedido é recusado com um aviso, para ninguém a tirar a outra pessoa sem querer.
 - Fica tudo no histórico de utilização e na auditoria.
 
+## 3f. Migração da Task 8 (estado indisponível e histórico de estado)
+
+Execute `supabase/migrations/20261215000006_estado.sql` e depois o teste `supabase/tests/0006_estado.sql`.
+
+Cria:
+
+- Tabela `historico_estado`: cada vez que uma ferramenta fica indisponível, muda de motivo, volta a estar disponível ou muda de estado de conservação, fica registado quando, por quem e porquê. As ferramentas já existentes ficam com o seu estado inicial registado.
+- Função `marcar_indisponivel`: motivo (em reparação, abatida, perdida, incompleta) e **nota obrigatória**. Bloqueia novos levantamentos. Se a ferramenta estiver na posse de alguém, a devolução fica registada automaticamente, com a nota "Devolução forçada".
+- Funções `tornar_disponivel` e `registar_conservacao`. Só administrador e responsável as executam.
+- O estado de conservação deixa de se poder alterar por edição direta da ferramenta. Altera-se com "Registar conservação" na ficha, para ficar sempre no histórico.
+- Uma ferramenta com alterações de estado é arquivada em vez de apagada. O estado inicial, sozinho, não conta como histórico.
+
 ## 4. Autenticação
 
 Authentication > Sign In / Providers > **Email**:

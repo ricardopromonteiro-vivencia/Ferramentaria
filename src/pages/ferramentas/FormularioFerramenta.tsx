@@ -37,10 +37,20 @@ type FormularioProps = {
   aGuardar: boolean
   textoGuardar: string
   urlCancelar: string
+  /** Na edição, o estado de conservação altera-se na ficha, para ficar no histórico. */
+  conservacaoBloqueada?: boolean
   aoGuardar: (v: ValoresFerramenta) => Promise<void>
 }
 
-function Formulario({ inicial, categorias, aGuardar, textoGuardar, urlCancelar, aoGuardar }: FormularioProps) {
+function Formulario({
+  inicial,
+  categorias,
+  aGuardar,
+  textoGuardar,
+  urlCancelar,
+  conservacaoBloqueada = false,
+  aoGuardar,
+}: FormularioProps) {
   const [v, setV] = useState<ValoresFerramenta>(inicial)
   const [erros, setErros] = useState<ErrosFerramenta>({})
   const [erroGeral, setErroGeral] = useState<string>()
@@ -149,6 +159,8 @@ function Formulario({ inicial, categorias, aGuardar, textoGuardar, urlCancelar, 
               rotulo="Estado de conservação"
               value={v.estado_conservacao}
               onChange={(e) => campo('estado_conservacao', e.target.value as EstadoConservacao)}
+              disabled={conservacaoBloqueada}
+              ajuda={conservacaoBloqueada ? 'Para alterar, use Registar conservação na ficha: fica no histórico.' : undefined}
             >
               {(Object.keys(ROTULOS_CONSERVACAO) as EstadoConservacao[]).map((c) => (
                 <option key={c} value={c}>
@@ -228,6 +240,7 @@ export function EditarFerramenta() {
         aGuardar={atualizar.isPending}
         textoGuardar="Guardar alterações"
         urlCancelar={`/ferramentas/${f.id}`}
+        conservacaoBloqueada
         aoGuardar={async (v) => {
           await atualizar.mutateAsync({ id: f.id, dados: paraBaseDados(v) })
           navegar(`/ferramentas/${f.id}`, { replace: true })

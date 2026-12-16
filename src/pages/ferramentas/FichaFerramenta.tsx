@@ -18,6 +18,8 @@ import {
 import { FotoPrincipal } from '../../features/anexos/FotoPrincipal'
 import { SeparadorAnexos } from '../../features/anexos/SeparadorAnexos'
 import { CartaoCodigo } from '../../features/etiquetas/CartaoCodigo'
+import { AcoesEstado } from '../../features/estado/AcoesEstado'
+import { SeparadorEstado } from '../../features/estado/SeparadorEstado'
 import { useUtilizacoesFerramenta } from '../../features/utilizacoes/api'
 import { AcoesUtilizacao } from '../../features/utilizacoes/AcoesUtilizacao'
 import { SeparadorUtilizacao } from '../../features/utilizacoes/SeparadorUtilizacao'
@@ -147,6 +149,7 @@ export function FichaFerramenta() {
       {perfil && (
         <AcoesUtilizacao ferramenta={f} aberta={aberta} perfil={perfil} aoMensagem={setMensagem} />
       )}
+      {gestor && <AcoesEstado ferramenta={f} aoMensagem={setMensagem} />}
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader titulo="Resumo" />
@@ -218,6 +221,11 @@ export function FichaFerramenta() {
             id: 'utilizacao',
             rotulo: 'Utilização',
             conteudo: <SeparadorUtilizacao ferramentaId={f.id} />,
+          },
+          {
+            id: 'estado',
+            rotulo: 'Estado',
+            conteudo: <SeparadorEstado ferramentaId={f.id} />,
           },
           {
             id: 'anexos',

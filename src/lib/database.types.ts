@@ -12,6 +12,7 @@ export type EstadoConservacao = 'novo' | 'bom' | 'razoavel' | 'mau'
 export type TipoIdentificacao = 'qr' | 'barras' | 'nfc'
 export type AcaoAuditoria = 'inserir' | 'alterar' | 'remover'
 export type TipoAnexo = 'foto' | 'certificado' | 'manual' | 'outro'
+export type TipoEventoEstado = 'disponibilidade' | 'conservacao'
 
 type Json = string | number | boolean | null | { [k: string]: Json | undefined } | Json[]
 
@@ -89,7 +90,6 @@ export type Database = {
           tipo_identificacao?: TipoIdentificacao | null
           local_fisico?: string
           peso_kg?: number | null
-          estado_conservacao?: EstadoConservacao
           observacoes?: string | null
         }
         Relationships: [
@@ -191,6 +191,37 @@ export type Database = {
           },
         ]
       }
+      historico_estado: {
+        Row: {
+          id: string
+          ferramenta_id: string
+          tipo: TipoEventoEstado
+          estado_anterior: string | null
+          estado_novo: string
+          motivo: MotivoIndisponibilidade | null
+          nota: string | null
+          autor_id: string | null
+          criado_em: string
+        }
+        Insert: never
+        Update: never
+        Relationships: [
+          {
+            foreignKeyName: 'historico_estado_ferramenta_id_fkey'
+            columns: ['ferramenta_id']
+            isOneToOne: false
+            referencedRelation: 'ferramentas'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'historico_estado_autor_id_fkey'
+            columns: ['autor_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       auditoria: {
         Row: {
           id: number
@@ -243,6 +274,15 @@ export type Database = {
         Returns: string
       }
       devolver_ferramenta: { Args: { p_ferramenta: string; p_notas?: string | null }; Returns: undefined }
+      marcar_indisponivel: {
+        Args: { p_ferramenta: string; p_motivo: MotivoIndisponibilidade; p_nota: string }
+        Returns: undefined
+      }
+      tornar_disponivel: { Args: { p_ferramenta: string; p_nota?: string | null }; Returns: undefined }
+      registar_conservacao: {
+        Args: { p_ferramenta: string; p_estado: EstadoConservacao; p_nota?: string | null }
+        Returns: undefined
+      }
     }
     Enums: {
       papel: Papel
@@ -261,5 +301,6 @@ export type Categoria = Database['public']['Tables']['categorias']['Row']
 export type FerramentaRow = Database['public']['Tables']['ferramentas']['Row']
 export type FerramentaInsert = Database['public']['Tables']['ferramentas']['Insert']
 export type Anexo = Database['public']['Tables']['anexos']['Row']
+export type HistoricoEstado = Database['public']['Tables']['historico_estado']['Row']
 export type Utilizacao = Database['public']['Tables']['utilizacoes']['Row']
 export type RegistoAuditoria = Database['public']['Tables']['auditoria']['Row']
