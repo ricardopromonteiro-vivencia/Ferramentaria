@@ -36,6 +36,7 @@ const colunasHistorico: Coluna<UtilizacaoComFerramenta>[] = [
   { chave: 'inicio', titulo: 'Levantada', render: (u) => formatarDataHoraCurta(u.inicio) },
   { chave: 'devolvido', titulo: 'Devolvida', render: (u) => (u.devolvido_em ? formatarDataHoraCurta(u.devolvido_em) : '-') },
   { chave: 'duracao', titulo: 'Duração', render: (u) => duracaoUtilizacao(u) },
+  { chave: 'nota', titulo: 'Nota', render: (u) => u.notas_devolucao ?? '-' },
 ]
 
 export function MinhasFerramentas() {

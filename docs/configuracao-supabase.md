@@ -82,6 +82,14 @@ Cria:
 - Regras: qualquer utilizador ativo levanta para si e devolve o que tem; administrador e responsável atribuem, transferem e devolvem por outros. Ferramentas arquivadas ou indisponíveis não se levantam.
 - Todos os utilizadores ativos veem quem tem cada ferramenta e a data prevista de devolução, para saberem quando fica livre.
 
+### 3e. Transferência direta (complemento da Task 6)
+
+Execute `supabase/migrations/20261215000005_transferencia_direta.sql` e depois o teste `supabase/tests/0005_transferencia_direta.sql`. Esta migração substitui as funções `levantar_ferramenta` e `atribuir_ferramenta` da migração anterior, por isso corra-a depois da `0004`.
+
+- Qualquer utilizador pode levantar uma ferramenta que está na posse de outra pessoa. A posse passa para si e o registo da pessoa anterior fica fechado com a nota "Transferida para <nome>". Não é preciso passar pela ferramentaria.
+- A aplicação indica à base de dados quem viu como detentor. Se a ferramenta tiver mudado de mãos entretanto, o pedido é recusado com um aviso, para ninguém a tirar a outra pessoa sem querer.
+- Fica tudo no histórico de utilização e na auditoria.
+
 ## 4. Autenticação
 
 Authentication > Sign In / Providers > **Email**:

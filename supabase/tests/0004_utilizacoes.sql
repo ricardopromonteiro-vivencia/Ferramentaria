@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Testes de levantamento, devolução e atribuição (Task 6)
--- Executar no SQL Editor depois das migrações 0001 a 0004.
+-- Executar no SQL Editor depois das migrações 0001 a 0005.
 -- Corre numa transação e faz ROLLBACK no fim: não deixa dados.
 -- Sucesso: termina sem erro. Falha: erro a começar por "FALHOU n".
 -- =====================================================================
@@ -41,7 +41,8 @@ begin
   raise notice 'OK 1: levantar com data prevista';
 end $$;
 
--- 2. Outra pessoa não levanta uma ferramenta em uso
+-- 2. Sem confirmar quem a tem, outra pessoa não consegue levantar uma ferramenta em uso
+--    (a transferência direta com confirmação está em 0005_transferencia_direta.sql)
 select set_config('request.jwt.claims', '{"sub":"dddddddd-0000-0000-0000-000000000003","role":"authenticated"}', true);
 do $$
 begin
@@ -50,9 +51,9 @@ begin
     raise exception 'FALHOU 2: levantou ferramenta em uso';
   exception when others then
     if sqlerrm like 'FALHOU%' then raise; end if;
-    if sqlerrm not like '%já está na posse de Ana T6%' then raise exception 'FALHOU 2: mensagem inesperada (%)', sqlerrm; end if;
+    if sqlerrm not like '%na posse de Ana T6%' then raise exception 'FALHOU 2: mensagem inesperada (%)', sqlerrm; end if;
   end;
-  raise notice 'OK 2: ferramenta em uso não se levanta';
+  raise notice 'OK 2: pedido desatualizado recusado';
 end $$;
 
 -- 3. Validação da entrega: indeterminada com data, sem nada, e data passada
@@ -139,7 +140,7 @@ begin
   exception when others then if sqlerrm like 'FALHOU%' then raise; end if; end;
 
   -- Transferência: Rui (3) -> Ana (2)
-  perform public.atribuir_ferramenta('dddddddd-2222-0000-0000-000000000003', 'dddddddd-0000-0000-0000-000000000002', null, true);
+  perform public.atribuir_ferramenta('dddddddd-2222-0000-0000-000000000003', 'dddddddd-0000-0000-0000-000000000002', null, true, null, 'dddddddd-0000-0000-0000-000000000003');
   select count(*) into n from public.utilizacoes where ferramenta_id = 'dddddddd-2222-0000-0000-000000000003' and devolvido_em is null;
   if n <> 1 then raise exception 'FALHOU 7: % utilizações abertas após transferir', n; end if;
   select * into u from public.utilizacoes

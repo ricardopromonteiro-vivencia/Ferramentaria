@@ -99,6 +99,7 @@ describe('AcoesUtilizacao', () => {
         ferramentaId: 'f1',
         entrega: { p_devolucao_prevista: null, p_indeterminada: true },
         notas: 'Obra do cais',
+        posseEsperada: null,
       },
       expect.any(Object),
     )
@@ -126,13 +127,55 @@ describe('AcoesUtilizacao', () => {
     expect(within(dialogo).getByRole('alert')).toHaveTextContent('já está na posse de Rui Sá')
   })
 
-  it('ferramenta de outra pessoa: o utilizador não pode devolver nem transferir', () => {
+  it('ferramenta de outra pessoa: o utilizador pode levantá-la, mas não devolver nem transferir', () => {
     montar(emUso(), 'utilizador', 'u1', aberta())
     expect(screen.getByText('Rui Sá')).toBeInTheDocument()
     expect(screen.getByText('Indeterminada')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Levantar' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Devolver' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Transferir' })).not.toBeInTheDocument()
+  })
+
+  it('ferramenta na minha posse: não se oferece levantar', () => {
+    montar(emUso(), 'utilizador', 'u2', aberta())
     expect(screen.queryByRole('button', { name: 'Levantar' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Devolver' })).toBeInTheDocument()
+  })
+
+  it('levantar uma ferramenta que está com outra pessoa transfere a posse', async () => {
+    const aoMensagem = montar(emUso({ id: 'f1', nome: 'Berbequim' }), 'utilizador', 'u1', aberta())
+    levantar.mockImplementation((_v, opcoes) => opcoes.onSuccess())
+    await userEvent.click(screen.getByRole('button', { name: 'Levantar' }))
+    const dialogo = screen.getByRole('dialog', { name: 'Levantar ferramenta' })
+    expect(dialogo).toHaveTextContent('está na posse de Rui Sá')
+    expect(dialogo).toHaveTextContent('Não precisa de passar pela ferramentaria')
+    await userEvent.selectOptions(within(dialogo).getByLabelText('Devolução'), 'indeterminada')
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Levantar' }))
+    expect(levantar).toHaveBeenCalledWith(
+      {
+        ferramentaId: 'f1',
+        entrega: { p_devolucao_prevista: null, p_indeterminada: true },
+        notas: '',
+        posseEsperada: 'u2',
+      },
+      expect.any(Object),
+    )
+    expect(aoMensagem).toHaveBeenCalledWith({
+      tipo: 'sucesso',
+      texto: 'Berbequim passou para a sua posse. Rui Sá deixa de a ter registada.',
+    })
+  })
+
+  it('mostra o aviso quando a ferramenta mudou de mãos entretanto', async () => {
+    montar(emUso(), 'utilizador', 'u1', aberta())
+    levantar.mockImplementation((_v, opcoes) =>
+      opcoes.onError(new Error('A ferramenta mudou de mãos entretanto e está agora na posse de Eva. Atualize a página e confirme.')),
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Levantar' }))
+    const dialogo = screen.getByRole('dialog')
+    await userEvent.selectOptions(within(dialogo).getByLabelText('Devolução'), 'indeterminada')
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Levantar' }))
+    expect(within(dialogo).getByRole('alert')).toHaveTextContent('mudou de mãos')
   })
 
   it('o próprio devolve, com notas', async () => {
@@ -177,6 +220,7 @@ describe('AcoesUtilizacao', () => {
         utilizadorId: 'u2',
         entrega: { p_devolucao_prevista: null, p_indeterminada: true },
         notas: '',
+        posseEsperada: null,
       },
       expect.any(Object),
     )
@@ -185,6 +229,7 @@ describe('AcoesUtilizacao', () => {
   it('o responsável transfere sem listar a pessoa que já tem a ferramenta', async () => {
     montar(emUso({ id: 'f1' }), 'responsavel', 'u1', aberta())
     expect(screen.getByRole('button', { name: 'Devolver' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Levantar' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Transferir' }))
     const dialogo = screen.getByRole('dialog', { name: 'Transferir para outro utilizador' })
     const opcoes = within(within(dialogo).getByLabelText(/^Utilizador/)).getAllByRole('option').map((o) => o.textContent)

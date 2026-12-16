@@ -57,11 +57,22 @@ export function AcoesUtilizacao({ ferramenta: f, aberta, perfil, aoMensagem }: A
               </p>
             )}
             {aberta?.notas && <p className="text-texto-suave">{aberta.notas}</p>}
+            {!minha && (
+              <p className="text-texto-suave">
+                Se precisar desta ferramenta, pode levantá-la diretamente: a posse passa para si, sem passar pela
+                ferramentaria.
+              </p>
+            )}
           </div>
         )}
 
         <div className="flex flex-wrap gap-2">
           {f.disponibilidade === 'disponivel' && (
+            <Button variante="destaque" onClick={() => setAcao('levantar')}>
+              Levantar
+            </Button>
+          )}
+          {f.disponibilidade === 'em_uso' && !minha && (
             <Button variante="destaque" onClick={() => setAcao('levantar')}>
               Levantar
             </Button>
@@ -89,6 +100,7 @@ export function AcoesUtilizacao({ ferramenta: f, aberta, perfil, aoMensagem }: A
           tipo={acao}
           ferramenta={{ id: f.id, nome: f.nome }}
           posseId={f.utilizador_em_posse}
+          posseNome={f.posse?.nome}
           utilizadores={utilizadores}
           aoFechar={() => setAcao(null)}
           aoConcluir={(texto) => {

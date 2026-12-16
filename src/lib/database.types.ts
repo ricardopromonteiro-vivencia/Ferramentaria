@@ -227,6 +227,7 @@ export type Database = {
           p_devolucao_prevista?: string | null
           p_indeterminada?: boolean
           p_notas?: string | null
+          p_posse_esperada?: string | null
         }
         Returns: string
       }
@@ -237,6 +238,7 @@ export type Database = {
           p_devolucao_prevista?: string | null
           p_indeterminada?: boolean
           p_notas?: string | null
+          p_posse_esperada?: string | null
         }
         Returns: string
       }

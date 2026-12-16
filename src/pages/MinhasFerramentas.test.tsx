@@ -35,6 +35,7 @@ const lista = [
     ferramenta_id: 'f2',
     ferramenta: { id: 'f2', nome: 'Multímetro', codigo_interno: 'FER-0002' },
     devolvido_em: new Date(2026, 11, 10, 12, 0).toISOString(),
+    notas_devolucao: 'Transferida para Rui Sá.',
   }),
 ]
 
@@ -66,6 +67,7 @@ describe('MinhasFerramentas', () => {
     expect(screen.getByText('FER-0001')).toBeInTheDocument()
     expect(within(screen.getByRole('table')).getByText('Multímetro')).toBeInTheDocument()
     expect(within(screen.getByRole('table')).queryByText('Rebarbadora')).not.toBeInTheDocument()
+    expect(within(screen.getByRole('table')).getByText('Transferida para Rui Sá.')).toBeInTheDocument()
   })
 
   it('devolve a partir da lista', async () => {

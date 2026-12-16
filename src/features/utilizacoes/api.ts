@@ -59,11 +59,23 @@ type Entrega = { p_devolucao_prevista: string | null; p_indeterminada: boolean }
 export function useLevantar() {
   const invalidar = useInvalidarUtilizacoes()
   return useMutation({
-    mutationFn: async ({ ferramentaId, entrega, notas }: { ferramentaId: string; entrega: Entrega; notas: string }) => {
+    mutationFn: async ({
+      ferramentaId,
+      entrega,
+      notas,
+      posseEsperada,
+    }: {
+      ferramentaId: string
+      entrega: Entrega
+      notas: string
+      /** Quem a aplicação mostrou como detentor (null se estava disponível). */
+      posseEsperada: string | null
+    }) => {
       const { error } = await supabase.rpc('levantar_ferramenta', {
         p_ferramenta: ferramentaId,
         ...entrega,
         p_notas: notas.trim() || null,
+        p_posse_esperada: posseEsperada,
       })
       if (error) throw new ErroApp(error)
     },
@@ -79,17 +91,20 @@ export function useAtribuir() {
       utilizadorId,
       entrega,
       notas,
+      posseEsperada,
     }: {
       ferramentaId: string
       utilizadorId: string
       entrega: Entrega
       notas: string
+      posseEsperada: string | null
     }) => {
       const { error } = await supabase.rpc('atribuir_ferramenta', {
         p_ferramenta: ferramentaId,
         p_utilizador: utilizadorId,
         ...entrega,
         p_notas: notas.trim() || null,
+        p_posse_esperada: posseEsperada,
       })
       if (error) throw new ErroApp(error)
     },
