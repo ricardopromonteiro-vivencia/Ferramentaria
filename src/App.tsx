@@ -21,6 +21,7 @@ import { MinhasFerramentas } from './pages/MinhasFerramentas'
 import { Etiquetas } from './pages/Etiquetas'
 import { Ler } from './pages/Ler'
 import { Perfil } from './pages/Perfil'
+import { Reservas } from './pages/Reservas'
 import { Vencimentos } from './pages/Vencimentos'
 import { Utilizadores } from './pages/Utilizadores'
 
@@ -32,7 +33,6 @@ const queryClient = new QueryClient({
 
 // As páginas provisórias são substituídas nas tasks seguintes.
 const provisorias: Array<{ rota: string; titulo: string; descricao: string }> = [
-  { rota: '/reservas', titulo: 'Reservas', descricao: 'Reservas informativas de ferramentas.' },
   { rota: '/painel', titulo: 'Dashboard', descricao: 'Análise de utilização das ferramentas.' },
   { rota: '/auditoria', titulo: 'Auditoria', descricao: 'Registo de alterações: quem alterou o quê.' },
 ]
@@ -78,6 +78,7 @@ export default function App() {
               <Route path="perfil" element={<Perfil />} />
               <Route path="minhas" element={<MinhasFerramentas />} />
               <Route path="ler" element={<Ler />} />
+              <Route path="reservas" element={<Reservas />} />
               <Route
                 path="vencimentos"
                 element={<ExigirPapel papeis={GESTAO}><Vencimentos /></ExigirPapel>}

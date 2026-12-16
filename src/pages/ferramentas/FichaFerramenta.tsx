@@ -19,6 +19,8 @@ import { FotoPrincipal } from '../../features/anexos/FotoPrincipal'
 import { SeparadorAnexos } from '../../features/anexos/SeparadorAnexos'
 import { AvisosVencimento } from '../../features/manutencao/AvisosVencimento'
 import { SeparadorManutencao } from '../../features/manutencao/SeparadorManutencao'
+import { AvisosReserva } from '../../features/reservas/AvisosReserva'
+import { SeparadorReservas } from '../../features/reservas/SeparadorReservas'
 import { CartaoCodigo } from '../../features/etiquetas/CartaoCodigo'
 import { AcoesEstado } from '../../features/estado/AcoesEstado'
 import { SeparadorEstado } from '../../features/estado/SeparadorEstado'
@@ -149,6 +151,7 @@ export function FichaFerramenta() {
             conteudo: (
       <div className="flex flex-col gap-6">
       <AvisosVencimento ferramentaId={f.id} />
+      {perfil && <AvisosReserva ferramentaId={f.id} euId={perfil.id} />}
       {perfil && (
         <AcoesUtilizacao ferramenta={f} aberta={aberta} perfil={perfil} aoMensagem={setMensagem} />
       )}
@@ -229,6 +232,11 @@ export function FichaFerramenta() {
             id: 'estado',
             rotulo: 'Estado',
             conteudo: <SeparadorEstado ferramentaId={f.id} />,
+          },
+          {
+            id: 'reservas',
+            rotulo: 'Reservas',
+            conteudo: perfil ? <SeparadorReservas ferramenta={{ id: f.id, nome: f.nome, arquivada: f.arquivada }} perfil={perfil} /> : null,
           },
           {
             id: 'manutencao',

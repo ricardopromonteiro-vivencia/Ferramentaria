@@ -116,6 +116,20 @@ Cria:
 
 Os avisos automáticos por notificação (push e dentro da app) chegam na Task 12. Até lá, os vencimentos aparecem na ficha da ferramenta e na página "A vencer e vencidos".
 
+## 3h. Migração da Task 10 (reservas informativas)
+
+Execute `supabase/migrations/20261215000008_reservas.sql` e depois o teste `supabase/tests/0008_reservas.sql`.
+
+Cria:
+
+- Tabela `reservas`: ferramenta, utilizador, início, fim e notas. Os cancelamentos ficam registados (quem e quando), nada se apaga. Tudo fica na auditoria.
+- Funções `criar_reserva` e `cancelar_reserva`, a única forma de escrever na tabela.
+- Regras: qualquer utilizador ativo reserva para si, com o fim no futuro e no máximo 366 dias. Só o autor, ou um responsável ou administrador, cancela uma reserva que ainda não terminou. Não se reservam ferramentas arquivadas.
+- As reservas **são só informativas**: podem sobrepor-se e nunca bloqueiam levantamentos. Todos os utilizadores ativos veem as reservas.
+- Uma ferramenta com reservas é arquivada em vez de apagada.
+
+O aviso à pessoa que ainda tem a ferramenta, quando uma reserva começa, chega na Task 12 (notificações).
+
 ## 4. Autenticação
 
 Authentication > Sign In / Providers > **Email**:

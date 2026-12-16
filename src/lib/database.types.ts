@@ -295,6 +295,37 @@ export type Database = {
           },
         ]
       }
+      reservas: {
+        Row: {
+          id: string
+          ferramenta_id: string
+          utilizador_id: string
+          inicio: string
+          fim: string
+          notas: string | null
+          cancelada_em: string | null
+          cancelada_por: string | null
+          criado_em: string
+        }
+        Insert: never
+        Update: never
+        Relationships: [
+          {
+            foreignKeyName: 'reservas_ferramenta_id_fkey'
+            columns: ['ferramenta_id']
+            isOneToOne: false
+            referencedRelation: 'ferramentas'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'reservas_utilizador_id_fkey'
+            columns: ['utilizador_id']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       auditoria: {
         Row: {
           id: number
@@ -365,6 +396,11 @@ export type Database = {
         }
         Returns: string
       }
+      criar_reserva: {
+        Args: { p_ferramenta: string; p_inicio: string; p_fim: string; p_notas?: string | null }
+        Returns: string
+      }
+      cancelar_reserva: { Args: { p_reserva: string }; Returns: undefined }
       registar_conservacao: {
         Args: { p_ferramenta: string; p_estado: EstadoConservacao; p_nota?: string | null }
         Returns: undefined
@@ -388,6 +424,7 @@ export type FerramentaRow = Database['public']['Tables']['ferramentas']['Row']
 export type FerramentaInsert = Database['public']['Tables']['ferramentas']['Insert']
 export type Anexo = Database['public']['Tables']['anexos']['Row']
 export type EventoManutencaoRow = Database['public']['Tables']['eventos_manutencao']['Row']
+export type Reserva = Database['public']['Tables']['reservas']['Row']
 export type AlertaConfig = Database['public']['Tables']['alertas_config']['Row']
 export type HistoricoEstado = Database['public']['Tables']['historico_estado']['Row']
 export type Utilizacao = Database['public']['Tables']['utilizacoes']['Row']
