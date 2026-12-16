@@ -102,6 +102,20 @@ Cria:
 - O estado de conservação deixa de se poder alterar por edição direta da ferramenta. Altera-se com "Registar conservação" na ficha, para ficar sempre no histórico.
 - Uma ferramenta com alterações de estado é arquivada em vez de apagada. O estado inicial, sozinho, não conta como histórico.
 
+## 3g. Migração da Task 9 (manutenção, inspeções, licenças e alertas)
+
+Execute `supabase/migrations/20261215000007_manutencao.sql` e depois o teste `supabase/tests/0007_manutencao.sql`.
+
+Cria:
+
+- Tabela `eventos_manutencao`: renovações, reparações, inspeções e licenças, com data, validade, responsável ou entidade, notas e um documento já carregado da ferramenta.
+- Tabela `alertas_config`: um alerta por tipo (inspeção, licença, manutenção) em cada ferramenta, com data de vencimento e até 6 avisos antes (1 a 365 dias). Por defeito avisa a 30, 15 e 7 dias, e no dia do vencimento.
+- Função `registar_evento_manutencao`: regista o evento e, se pedido, atualiza o alerta com a nova validade (inspeção para o alerta de inspeção, licença para licença, renovação e reparação para manutenção).
+- Regras: todos veem os registos e os alertas; só administrador e responsável criam, corrigem e removem. Tudo fica na auditoria.
+- Uma ferramenta com registos de manutenção é arquivada em vez de apagada.
+
+Os avisos automáticos por notificação (push e dentro da app) chegam na Task 12. Até lá, os vencimentos aparecem na ficha da ferramenta e na página "A vencer e vencidos".
+
 ## 4. Autenticação
 
 Authentication > Sign In / Providers > **Email**:

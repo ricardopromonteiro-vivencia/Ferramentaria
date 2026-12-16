@@ -17,6 +17,8 @@ import {
 } from '../../components/ui'
 import { FotoPrincipal } from '../../features/anexos/FotoPrincipal'
 import { SeparadorAnexos } from '../../features/anexos/SeparadorAnexos'
+import { AvisosVencimento } from '../../features/manutencao/AvisosVencimento'
+import { SeparadorManutencao } from '../../features/manutencao/SeparadorManutencao'
 import { CartaoCodigo } from '../../features/etiquetas/CartaoCodigo'
 import { AcoesEstado } from '../../features/estado/AcoesEstado'
 import { SeparadorEstado } from '../../features/estado/SeparadorEstado'
@@ -146,6 +148,7 @@ export function FichaFerramenta() {
             rotulo: 'Resumo',
             conteudo: (
       <div className="flex flex-col gap-6">
+      <AvisosVencimento ferramentaId={f.id} />
       {perfil && (
         <AcoesUtilizacao ferramenta={f} aberta={aberta} perfil={perfil} aoMensagem={setMensagem} />
       )}
@@ -226,6 +229,11 @@ export function FichaFerramenta() {
             id: 'estado',
             rotulo: 'Estado',
             conteudo: <SeparadorEstado ferramentaId={f.id} />,
+          },
+          {
+            id: 'manutencao',
+            rotulo: 'Manutenção',
+            conteudo: <SeparadorManutencao ferramenta={{ id: f.id, nome: f.nome }} podeGerir={gestor} />,
           },
           {
             id: 'anexos',

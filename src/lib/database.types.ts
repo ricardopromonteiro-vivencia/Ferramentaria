@@ -13,6 +13,8 @@ export type TipoIdentificacao = 'qr' | 'barras' | 'nfc'
 export type AcaoAuditoria = 'inserir' | 'alterar' | 'remover'
 export type TipoAnexo = 'foto' | 'certificado' | 'manual' | 'outro'
 export type TipoEventoEstado = 'disponibilidade' | 'conservacao'
+export type TipoEventoManutencao = 'renovacao' | 'reparacao' | 'inspecao' | 'licenca'
+export type TipoAlerta = 'inspecao' | 'licenca' | 'manutencao'
 
 type Json = string | number | boolean | null | { [k: string]: Json | undefined } | Json[]
 
@@ -222,6 +224,77 @@ export type Database = {
           },
         ]
       }
+      eventos_manutencao: {
+        Row: {
+          id: string
+          ferramenta_id: string
+          tipo: TipoEventoManutencao
+          data: string
+          validade: string | null
+          responsavel: string | null
+          notas: string | null
+          anexo_id: string | null
+          registado_por: string | null
+          criado_em: string
+        }
+        Insert: never
+        Update: {
+          data?: string
+          validade?: string | null
+          responsavel?: string | null
+          notas?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'eventos_manutencao_ferramenta_id_fkey'
+            columns: ['ferramenta_id']
+            isOneToOne: false
+            referencedRelation: 'ferramentas'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'eventos_manutencao_anexo_id_fkey'
+            columns: ['anexo_id']
+            isOneToOne: false
+            referencedRelation: 'anexos'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      alertas_config: {
+        Row: {
+          id: string
+          ferramenta_id: string
+          tipo: TipoAlerta
+          data_vencimento: string
+          dias_antecedencia: number[]
+          ativo: boolean
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          ferramenta_id: string
+          tipo: TipoAlerta
+          data_vencimento: string
+          dias_antecedencia?: number[]
+          ativo?: boolean
+        }
+        Update: {
+          data_vencimento?: string
+          dias_antecedencia?: number[]
+          ativo?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'alertas_config_ferramenta_id_fkey'
+            columns: ['ferramenta_id']
+            isOneToOne: false
+            referencedRelation: 'ferramentas'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       auditoria: {
         Row: {
           id: number
@@ -279,6 +352,19 @@ export type Database = {
         Returns: undefined
       }
       tornar_disponivel: { Args: { p_ferramenta: string; p_nota?: string | null }; Returns: undefined }
+      registar_evento_manutencao: {
+        Args: {
+          p_ferramenta: string
+          p_tipo: TipoEventoManutencao
+          p_data: string
+          p_validade?: string | null
+          p_responsavel?: string | null
+          p_notas?: string | null
+          p_anexo?: string | null
+          p_atualizar_alerta?: boolean
+        }
+        Returns: string
+      }
       registar_conservacao: {
         Args: { p_ferramenta: string; p_estado: EstadoConservacao; p_nota?: string | null }
         Returns: undefined
@@ -301,6 +387,8 @@ export type Categoria = Database['public']['Tables']['categorias']['Row']
 export type FerramentaRow = Database['public']['Tables']['ferramentas']['Row']
 export type FerramentaInsert = Database['public']['Tables']['ferramentas']['Insert']
 export type Anexo = Database['public']['Tables']['anexos']['Row']
+export type EventoManutencaoRow = Database['public']['Tables']['eventos_manutencao']['Row']
+export type AlertaConfig = Database['public']['Tables']['alertas_config']['Row']
 export type HistoricoEstado = Database['public']['Tables']['historico_estado']['Row']
 export type Utilizacao = Database['public']['Tables']['utilizacoes']['Row']
 export type RegistoAuditoria = Database['public']['Tables']['auditoria']['Row']
