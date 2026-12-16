@@ -16,7 +16,7 @@ import { ErroApp } from '../../lib/erros'
 
 function mensagemErro(e: Error): string {
   if (e instanceof ErroApp && e.codigo === '23505') return 'Já existe uma categoria com este nome.'
-  if (e instanceof ErroApp && e.codigo === '23503') return 'Não é possível remover: há ferramentas nesta categoria.'
+  if (e instanceof ErroApp && (e.codigo === '23001' || e.codigo === '23503')) return 'Não é possível remover: há ferramentas nesta categoria.'
   return e.message
 }
 

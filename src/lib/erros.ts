@@ -29,6 +29,8 @@ const POR_CODIGO: Record<string, string> = {
   otp_expired: 'A ligação expirou ou é inválida. Peça uma nova.',
   '42501': 'Não tem permissão para esta operação.',
   '23505': 'Já existe um registo com estes dados.',
+  // 23001: ON DELETE RESTRICT; 23503: chave estrangeira em geral
+  '23001': 'Não é possível remover: existem registos associados.',
   '23503': 'Não é possível remover: existem registos associados.',
   '23514': 'Os dados não cumprem as regras definidas.',
   PGRST116: 'O registo não existe ou não tem permissão para o alterar.',

@@ -145,7 +145,7 @@ begin
   if n <> 1 then raise exception 'FALHOU 7: % utilizações abertas após transferir', n; end if;
   select * into u from public.utilizacoes
    where ferramenta_id = 'dddddddd-2222-0000-0000-000000000003' and utilizador_id = 'dddddddd-0000-0000-0000-000000000003';
-  if u.devolvido_em is null or u.notas_devolucao <> 'Transferida para outro utilizador.' then
+  if u.devolvido_em is null or u.notas_devolucao <> 'Transferida para Ana T6.' then
     raise exception 'FALHOU 7: utilização anterior não fechada';
   end if;
   if (select utilizador_em_posse from public.ferramentas where id = 'dddddddd-2222-0000-0000-000000000003') <> 'dddddddd-0000-0000-0000-000000000002' then

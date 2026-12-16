@@ -379,6 +379,7 @@ export type Database = {
     }
     Views: { [_ in never]: never }
     Functions: {
+      dashboard_utilizacao: { Args: { p_desde: string; p_ate: string }; Returns: Json }
       papel_atual: { Args: Record<string, never>; Returns: Papel | null }
       e_ativo: { Args: Record<string, never>; Returns: boolean }
       e_gestor: { Args: Record<string, never>; Returns: boolean }

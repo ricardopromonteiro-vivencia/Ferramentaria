@@ -177,7 +177,7 @@ begin
   begin
     delete from public.categorias where nome = 'Teste T4 Elétricas';
     raise exception 'FALHOU 8: categoria com ferramentas apagada';
-  exception when foreign_key_violation then
+  exception when foreign_key_violation or restrict_violation then
     null;
   end;
 

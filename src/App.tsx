@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { LayoutAutenticado } from './app/LayoutAutenticado'
@@ -10,7 +11,6 @@ import { Entrar } from './pages/auth/Entrar'
 import { NovaPalavraPasse } from './pages/auth/NovaPalavraPasse'
 import { RecuperarPalavraPasse } from './pages/auth/RecuperarPalavraPasse'
 import { Registar } from './pages/auth/Registar'
-import { EmConstrucao } from './pages/EmConstrucao'
 import { Inicio } from './pages/Inicio'
 import { NaoEncontrado } from './pages/NaoEncontrado'
 import { Auditoria } from './pages/Auditoria'
@@ -26,6 +26,7 @@ import { Perfil } from './pages/Perfil'
 import { Reservas } from './pages/Reservas'
 import { Vencimentos } from './pages/Vencimentos'
 import { Utilizadores } from './pages/Utilizadores'
+const Painel = lazy(() => import('./pages/Painel').then((m) => ({ default: m.Painel })))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -33,10 +34,6 @@ const queryClient = new QueryClient({
   },
 })
 
-// As páginas provisórias são substituídas nas tasks seguintes.
-const provisorias: Array<{ rota: string; titulo: string; descricao: string }> = [
-  { rota: '/painel', titulo: 'Dashboard', descricao: 'Análise de utilização das ferramentas.' },
-]
 
 /** Os papéis de cada rota vêm da navegação, para haver uma única fonte. */
 function papeisDe(rota: string) {
@@ -115,17 +112,7 @@ export default function App() {
                   </ExigirPapel>
                 }
               />
-              {provisorias.map((p) => (
-                <Route
-                  key={p.rota}
-                  path={p.rota}
-                  element={
-                    <ExigirPapel papeis={papeisDe(p.rota)}>
-                      <EmConstrucao titulo={p.titulo} descricao={p.descricao} />
-                    </ExigirPapel>
-                  }
-                />
-              ))}
+              <Route path="painel" element={<ExigirPapel papeis={GESTAO}><Suspense fallback={<p className="text-sm text-texto-suave" role="status">A carregar...</p>}><Painel /></Suspense></ExigirPapel>} />
               <Route path="*" element={<NaoEncontrado />} />
             </Route>
           </Routes>

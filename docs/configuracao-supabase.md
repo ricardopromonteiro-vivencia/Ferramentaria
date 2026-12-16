@@ -144,6 +144,10 @@ Fica registado na auditoria: ferramentas, categorias, contas (papéis e estado),
 
 Execute `supabase/migrations/20261215000010_notificacoes.sql` e depois o teste `supabase/tests/0010_notificacoes.sql`. Os passos seguintes (agendamento, chaves VAPID, Edge Function) estão em [notificacoes.md](notificacoes.md).
 
+## 3k. Migração da Task 13 (dashboard)
+
+No SQL Editor, execute `supabase/migrations/20261215000011_dashboard.sql` e depois `supabase/tests/0011_dashboard.sql`. A função `dashboard_utilizacao` só responde a administradores e responsáveis e limita o período a 400 dias.
+
 ## 4. Autenticação
 
 Authentication > Sign In / Providers > **Email**:
