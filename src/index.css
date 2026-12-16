@@ -24,11 +24,11 @@
   --color-texto-suave: #56607a;
 
   /* Estados */
-  --color-disponivel: #2e7d32;
+  --color-disponivel: #256b29;
   --color-disponivel-fundo: #e6f2e7;
   --color-em-uso: #1f63c6;
   --color-em-uso-fundo: #e3ecfa;
-  --color-reservado: #b26a00;
+  --color-reservado: #8f5600;
   --color-reservado-fundo: #fbefd9;
   --color-indisponivel: #c62828;
   --color-indisponivel-fundo: #fbe5e5;

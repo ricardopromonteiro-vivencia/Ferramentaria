@@ -24,7 +24,7 @@ export function AuthLayout({ titulo, descricao, children, rodape }: AuthLayoutPr
             Saiba em cada momento onde está cada ferramenta, quem a tem e quando vence a próxima inspeção.
           </p>
         </div>
-        <p className="rotulo text-xs text-white/40">Cimertex</p>
+        <p className="rotulo text-xs text-white/70">Cimertex</p>
       </div>
 
       <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-8">

@@ -1,7 +1,7 @@
 /*
  * Service worker da Ferramentaria.
- * Por agora só trata das notificações push. O modo offline e o manifesto completo chegam na Task 15.
- * Sem cache: não guarda nenhuma página, por isso não há versões antigas da aplicação presas no dispositivo.
+ * Trata só das notificações push. A aplicação não funciona offline (decisão do projeto), por isso
+ * não há cache nem tratamento de pedidos: não ficam versões antigas da aplicação presas no dispositivo.
  */
 
 self.addEventListener('install', () => self.skipWaiting())

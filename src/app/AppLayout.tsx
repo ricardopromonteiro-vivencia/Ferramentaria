@@ -1,7 +1,9 @@
-import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Logo } from '../components/ui'
 import { cn } from '../lib/cn'
+import { AvisoSemLigacao } from './AvisoSemLigacao'
+import { tituloDaRota } from './titulo'
 import { navegacaoPara, ROTULOS_PAPEL, type Papel } from './navegacao'
 
 type AppLayoutProps = {
@@ -35,9 +37,27 @@ export function AppLayout({ papel, nome, aoSair, naoLidas = 0 }: AppLayoutProps)
   const principais = itens.filter((i) => i.principalMovel)
   const [menuAberto, setMenuAberto] = useState(false)
   const fecharMenu = () => setMenuAberto(false)
+  const { pathname } = useLocation()
+  const principal = useRef<HTMLElement>(null)
+  const anterior = useRef(pathname)
+  // A cada mudança de ecrã: título do separador atualizado e foco no conteúdo (leitores de ecrã anunciam a mudança)
+  useEffect(() => {
+    document.title = tituloDaRota(pathname)
+    // Só foca quando o ecrã muda de facto (o React em desenvolvimento corre os efeitos duas vezes)
+    if (anterior.current !== pathname) {
+      anterior.current = pathname
+      principal.current?.focus({ preventScroll: true })
+    }
+  }, [pathname])
 
   return (
     <div className="flex min-h-screen">
+      <a
+        href="#conteudo"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:px-4 focus:py-2 focus:text-marinho"
+      >
+        Saltar para o conteúdo
+      </a>
       {/* Barra lateral: computador e tablet em horizontal */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-marinho lg:flex">
         <div className="flex h-16 items-center bg-white px-5">
@@ -74,7 +94,12 @@ export function AppLayout({ papel, nome, aoSair, naoLidas = 0 }: AppLayoutProps)
           <span className="rotulo text-[11px] text-texto-suave">Ferramentaria</span>
         </header>
 
-        <main className="flex-1 px-4 pt-6 pb-24 sm:px-6 lg:px-10 lg:pt-10 lg:pb-10">
+        <AvisoSemLigacao />
+        <main
+          id="conteudo"
+          ref={principal}
+          tabIndex={-1}
+          className="flex-1 outline-none px-4 pt-6 pb-24 sm:px-6 lg:px-10 lg:pt-10 lg:pb-10">
           <div className="mx-auto w-full max-w-7xl">
             <Outlet />
           </div>
