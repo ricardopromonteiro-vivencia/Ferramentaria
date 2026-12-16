@@ -16,7 +16,7 @@ export type TipoEventoEstado = 'disponibilidade' | 'conservacao'
 export type TipoEventoManutencao = 'renovacao' | 'reparacao' | 'inspecao' | 'licenca'
 export type TipoAlerta = 'inspecao' | 'licenca' | 'manutencao'
 
-type Json = string | number | boolean | null | { [k: string]: Json | undefined } | Json[]
+export type Json = string | number | boolean | null | { [k: string]: Json | undefined } | Json[]
 
 export type Database = {
   public: {
@@ -395,6 +395,19 @@ export type Database = {
           p_atualizar_alerta?: boolean
         }
         Returns: string
+      }
+      listar_auditoria: {
+        Args: {
+          p_desde?: string | null
+          p_ate?: string | null
+          p_tabela?: string | null
+          p_acao?: string | null
+          p_autor?: string | null
+          p_ferramenta?: string | null
+          p_limite?: number
+          p_desvio?: number
+        }
+        Returns: Array<Database['public']['Tables']['auditoria']['Row'] & { total: number }>
       }
       criar_reserva: {
         Args: { p_ferramenta: string; p_inicio: string; p_fim: string; p_notas?: string | null }

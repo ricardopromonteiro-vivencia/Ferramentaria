@@ -130,6 +130,16 @@ Cria:
 
 O aviso à pessoa que ainda tem a ferramenta, quando uma reserva começa, chega na Task 12 (notificações).
 
+## 3i. Migração da Task 11 (consulta da auditoria)
+
+Execute `supabase/migrations/20261215000009_consulta_auditoria.sql` e depois o teste `supabase/tests/0009_consulta_auditoria.sql`.
+
+Cria a função `listar_auditoria`, usada pelo ecrã "Auditoria": devolve as entradas do mais recente para o mais antigo, com filtros (datas, entidade, ação, utilizador, ferramenta) e paginação de 25 em 25, mais o total. Corre com as permissões de quem consulta, por isso só administrador e responsável obtêm resultados. O filtro por ferramenta inclui o que lhe pertence: utilizações, manutenção, anexos, alertas e reservas.
+
+A auditoria continua só de leitura: ninguém, nem o administrador, a altera ou apaga.
+
+Fica registado na auditoria: ferramentas, categorias, contas (papéis e estado), anexos, utilizações, manutenção, alertas e reservas. O histórico de estado tem a sua própria tabela, no separador "Estado" de cada ferramenta.
+
 ## 4. Autenticação
 
 Authentication > Sign In / Providers > **Email**:

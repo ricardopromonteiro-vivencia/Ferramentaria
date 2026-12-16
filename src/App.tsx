@@ -13,6 +13,7 @@ import { Registar } from './pages/auth/Registar'
 import { EmConstrucao } from './pages/EmConstrucao'
 import { Inicio } from './pages/Inicio'
 import { NaoEncontrado } from './pages/NaoEncontrado'
+import { Auditoria } from './pages/Auditoria'
 import { Categorias } from './pages/ferramentas/Categorias'
 import { FichaFerramenta } from './pages/ferramentas/FichaFerramenta'
 import { EditarFerramenta, NovaFerramenta } from './pages/ferramentas/FormularioFerramenta'
@@ -34,7 +35,6 @@ const queryClient = new QueryClient({
 // As páginas provisórias são substituídas nas tasks seguintes.
 const provisorias: Array<{ rota: string; titulo: string; descricao: string }> = [
   { rota: '/painel', titulo: 'Dashboard', descricao: 'Análise de utilização das ferramentas.' },
-  { rota: '/auditoria', titulo: 'Auditoria', descricao: 'Registo de alterações: quem alterou o quê.' },
 ]
 
 /** Os papéis de cada rota vêm da navegação, para haver uma única fonte. */
@@ -79,6 +79,10 @@ export default function App() {
               <Route path="minhas" element={<MinhasFerramentas />} />
               <Route path="ler" element={<Ler />} />
               <Route path="reservas" element={<Reservas />} />
+              <Route
+                path="auditoria"
+                element={<ExigirPapel papeis={GESTAO}><Auditoria /></ExigirPapel>}
+              />
               <Route
                 path="vencimentos"
                 element={<ExigirPapel papeis={GESTAO}><Vencimentos /></ExigirPapel>}

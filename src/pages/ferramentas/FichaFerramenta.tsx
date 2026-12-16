@@ -124,6 +124,9 @@ export function FichaFerramenta() {
               <Link to={`/ferramentas/${f.id}/editar`} className={classesBotao('primario')}>
                 Editar
               </Link>
+              <Link to={`/auditoria?ferramenta=${f.id}`} className={classesBotao('secundario')}>
+                Auditoria
+              </Link>
               <Button variante="secundario" onClick={alternarArquivo} aCarregar={arquivar.isPending}>
                 {f.arquivada ? 'Restaurar' : 'Arquivar'}
               </Button>
