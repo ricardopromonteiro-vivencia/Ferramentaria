@@ -1,43 +1,48 @@
-import { Link } from 'react-router-dom'
-import { Card, CardBody, CardHeader, classesBotao, DataTable, PageHeader, StatusBadge } from '../components/ui'
-import type { Coluna, Estado } from '../components/ui'
+import { useMemo } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../auth/contexto'
+import { Aviso, Card, CardBody, CardHeader, classesBotao, DataTable, PageHeader, StatusBadge } from '../components/ui'
+import type { Coluna } from '../components/ui'
+import { useFerramentas } from '../features/ferramentas/api'
+import { contarFerramentas } from '../features/ferramentas/filtro'
+import { etiquetaEstado, localizacao, type Ferramenta } from '../features/ferramentas/modelo'
 
-type LinhaExemplo = {
-  id: string
-  codigo: string
-  nome: string
-  estado: Estado
-  localizacao: string
-}
-
-// Dados de demonstração apenas para validar o layout. Serão substituídos pelos dados do Supabase.
-const EXEMPLO: LinhaExemplo[] = [
-  { id: '1', codigo: 'FER-0001', nome: 'Chave dinamométrica 40-200 Nm', estado: 'disponivel', localizacao: 'Na ferramentaria: Armário A3' },
-  { id: '2', codigo: 'FER-0002', nome: 'Rebarbadora 230 mm', estado: 'em_uso', localizacao: 'Na posse de João Silva' },
-  { id: '3', codigo: 'FER-0003', nome: 'Multímetro digital', estado: 'reservado', localizacao: 'Na ferramentaria: Bancada 2' },
-  { id: '4', codigo: 'FER-0004', nome: 'Macaco hidráulico 20 t', estado: 'indisponivel', localizacao: 'Na ferramentaria: Zona C' },
-]
-
-const colunas: Coluna<LinhaExemplo>[] = [
-  { chave: 'codigo', titulo: 'Código', render: (l) => <span className="font-mono text-xs">{l.codigo}</span> },
-  { chave: 'nome', titulo: 'Ferramenta', render: (l) => l.nome, ocultarEmCartao: true },
-  { chave: 'estado', titulo: 'Estado', render: (l) => <StatusBadge estado={l.estado} /> },
-  { chave: 'localizacao', titulo: 'Localização', render: (l) => l.localizacao },
-]
-
-const indicadores = [
-  { rotulo: 'Disponíveis', valor: '0' },
-  { rotulo: 'Em uso', valor: '0' },
-  { rotulo: 'Indisponíveis', valor: '0' },
-  { rotulo: 'A vencer', valor: '0' },
+const colunas: Coluna<Ferramenta>[] = [
+  { chave: 'codigo', titulo: 'Código', render: (f) => <span className="font-mono text-xs">{f.codigo_interno}</span> },
+  { chave: 'nome', titulo: 'Ferramenta', render: (f) => f.nome, ocultarEmCartao: true },
+  {
+    chave: 'estado',
+    titulo: 'Estado',
+    render: (f) => {
+      const e = etiquetaEstado(f)
+      return <StatusBadge estado={e.estado} texto={e.texto} />
+    },
+  },
+  { chave: 'localizacao', titulo: 'Localização', render: (f) => localizacao(f) },
 ]
 
 export function Inicio() {
+  const { perfil } = useAuth()
+  const navegar = useNavigate()
+  const { data: ferramentas = [], isPending, error } = useFerramentas()
+  const contagens = useMemo(() => contarFerramentas(ferramentas), [ferramentas])
+  const emUso = useMemo(
+    () => ferramentas.filter((f) => !f.arquivada && f.disponibilidade === 'em_uso'),
+    [ferramentas],
+  )
+
+  const indicadores = [
+    { rotulo: 'Total', valor: contagens.total },
+    { rotulo: 'Disponíveis', valor: contagens.disponivel },
+    { rotulo: 'Em uso', valor: contagens.em_uso },
+    { rotulo: 'Indisponíveis', valor: contagens.indisponivel },
+  ]
+
   return (
     <>
       <PageHeader
         titulo="Início"
-        descricao="Resumo da ferramentaria e acesso rápido às operações do dia a dia."
+        descricao={perfil ? `Bem-vindo, ${perfil.nome}.` : undefined}
         acoes={
           <>
             <Link to="/ler" className={classesBotao('destaque')}>
@@ -50,20 +55,34 @@ export function Inicio() {
         }
       />
 
+      {error && (
+        <Aviso tipo="erro" className="mb-4">
+          {error.message}
+        </Aviso>
+      )}
+
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {indicadores.map((i) => (
           <Card key={i.rotulo} className="border-t-[3px] border-t-marinho">
             <CardBody>
               <div className="rotulo text-xs text-texto-suave">{i.rotulo}</div>
-              <div className="mt-1 font-display text-3xl font-semibold text-marinho">{i.valor}</div>
+              <div className="mt-1 font-display text-3xl font-semibold text-marinho">{isPending ? '...' : i.valor}</div>
             </CardBody>
           </Card>
         ))}
       </div>
 
       <Card>
-        <CardHeader titulo="Movimentos recentes" descricao="Dados de demonstração do layout." />
-        <DataTable colunas={colunas} linhas={EXEMPLO} chaveLinha={(l) => l.id} tituloCartao={(l) => l.nome} />
+        <CardHeader titulo="Ferramentas em uso" descricao="Ferramentas que estão neste momento na posse de alguém." />
+        <DataTable
+          colunas={colunas}
+          linhas={emUso}
+          chaveLinha={(f) => f.id}
+          tituloCartao={(f) => f.nome}
+          aoClicar={(f) => navegar(`/ferramentas/${f.id}`)}
+          aCarregar={isPending}
+          vazio="Nenhuma ferramenta em uso."
+        />
       </Card>
     </>
   )

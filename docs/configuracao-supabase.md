@@ -32,6 +32,17 @@ Execute `supabase/tests/0001_perfis_rls.sql`.
 - Sucesso: o editor termina sem erro ("Success").
 - Falha: aparece um erro a começar por `FALHOU n`, com a descrição do teste.
 
+## 3b. Migração da Task 4 (ferramentas, categorias e auditoria)
+
+Execute `supabase/migrations/20261215000002_ferramentas_e_auditoria.sql` e depois o teste `supabase/tests/0002_ferramentas_rls.sql`.
+
+Cria:
+
+- Tabelas `categorias` e `ferramentas`, com código interno e ID de rastreamento únicos (sem distinguir maiúsculas).
+- Tabela `auditoria`, preenchida automaticamente em cada criação, alteração ou remoção de perfis, categorias e ferramentas. Guarda os valores antes e depois, os campos alterados e o autor. Não pode ser alterada nem apagada.
+- Disponibilidade e posse só mudam através de funções da aplicação (tasks seguintes), nunca por edição direta.
+- Funções `remover_ferramenta` (apaga se não tiver histórico, arquiva se tiver), `arquivar_ferramenta` e `restaurar_ferramenta`.
+
 ## 4. Autenticação
 
 Authentication > Sign In / Providers > **Email**:

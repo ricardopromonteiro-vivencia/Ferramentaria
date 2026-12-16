@@ -32,7 +32,9 @@ function tabela() {
 }
 
 describe('Utilizadores', () => {
-  beforeEach(() => mutate.mockReset())
+  beforeEach(() => {
+    mutate.mockReset()
+  })
 
   it('mostra as contas e o resumo por papel', () => {
     montar()

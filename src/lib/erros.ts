@@ -1,5 +1,18 @@
 type ErroComCodigo = { code?: string; message?: string; status?: number }
 
+/** Erro com mensagem traduzida e o código e mensagem originais (para tratar casos específicos). */
+export class ErroApp extends Error {
+  readonly codigo?: string
+  readonly original?: string
+  constructor(erro: unknown) {
+    super(traduzirErro(erro))
+    const e = erro as ErroComCodigo
+    this.name = 'ErroApp'
+    this.codigo = e?.code
+    this.original = e?.message
+  }
+}
+
 const POR_CODIGO: Record<string, string> = {
   invalid_credentials: 'Email ou palavra-passe incorretos.',
   email_not_confirmed: 'O email ainda não foi confirmado. Verifique a sua caixa de correio.',
@@ -16,6 +29,8 @@ const POR_CODIGO: Record<string, string> = {
   otp_expired: 'A ligação expirou ou é inválida. Peça uma nova.',
   '42501': 'Não tem permissão para esta operação.',
   '23505': 'Já existe um registo com estes dados.',
+  '23503': 'Não é possível remover: existem registos associados.',
+  '23514': 'Os dados não cumprem as regras definidas.',
   PGRST116: 'O registo não existe ou não tem permissão para o alterar.',
 }
 

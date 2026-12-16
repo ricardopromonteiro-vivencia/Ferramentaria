@@ -1,0 +1,12 @@
+import { format } from 'date-fns'
+import { pt } from 'date-fns/locale/pt'
+
+/** "15 de dezembro de 2026, 14:30" */
+export function formatarDataHora(iso: string | Date): string {
+  return format(new Date(iso), "d 'de' MMMM 'de' yyyy, HH:mm", { locale: pt })
+}
+
+/** "15/12/2026" */
+export function formatarData(iso: string | Date): string {
+  return format(new Date(iso), 'dd/MM/yyyy', { locale: pt })
+}

@@ -6,6 +6,13 @@
  */
 
 export type Papel = 'utilizador' | 'responsavel' | 'administrador'
+export type Disponibilidade = 'disponivel' | 'em_uso' | 'indisponivel'
+export type MotivoIndisponibilidade = 'em_reparacao' | 'abatida' | 'perdida' | 'incompleta'
+export type EstadoConservacao = 'novo' | 'bom' | 'razoavel' | 'mau'
+export type TipoIdentificacao = 'qr' | 'barras' | 'nfc'
+export type AcaoAuditoria = 'inserir' | 'alterar' | 'remover'
+
+type Json = string | number | boolean | null | { [k: string]: Json | undefined } | Json[]
 
 export type Database = {
   public: {
@@ -28,6 +35,106 @@ export type Database = {
         }
         Relationships: []
       }
+      categorias: {
+        Row: {
+          id: string
+          nome: string
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: { nome: string }
+        Update: { nome?: string }
+        Relationships: []
+      }
+      ferramentas: {
+        Row: {
+          id: string
+          nome: string
+          categoria_id: string
+          codigo_interno: string
+          id_rastreamento: string | null
+          tipo_identificacao: TipoIdentificacao | null
+          local_fisico: string
+          peso_kg: number | null
+          estado_conservacao: EstadoConservacao
+          observacoes: string | null
+          disponibilidade: Disponibilidade
+          motivo_indisponibilidade: MotivoIndisponibilidade | null
+          nota_indisponibilidade: string | null
+          utilizador_em_posse: string | null
+          foto_path: string | null
+          arquivada: boolean
+          arquivada_em: string | null
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          nome: string
+          categoria_id: string
+          codigo_interno: string
+          id_rastreamento?: string | null
+          tipo_identificacao?: TipoIdentificacao | null
+          local_fisico: string
+          peso_kg?: number | null
+          estado_conservacao?: EstadoConservacao
+          observacoes?: string | null
+          foto_path?: string | null
+        }
+        Update: {
+          nome?: string
+          categoria_id?: string
+          codigo_interno?: string
+          id_rastreamento?: string | null
+          tipo_identificacao?: TipoIdentificacao | null
+          local_fisico?: string
+          peso_kg?: number | null
+          estado_conservacao?: EstadoConservacao
+          observacoes?: string | null
+          foto_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'ferramentas_categoria_id_fkey'
+            columns: ['categoria_id']
+            isOneToOne: false
+            referencedRelation: 'categorias'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'ferramentas_utilizador_em_posse_fkey'
+            columns: ['utilizador_em_posse']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'ferramentas_criado_por_fkey'
+            columns: ['criado_por']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      auditoria: {
+        Row: {
+          id: number
+          tabela: string
+          registo_id: string
+          acao: AcaoAuditoria
+          antes: Json | null
+          depois: Json | null
+          campos_alterados: string[] | null
+          autor_id: string | null
+          autor_nome: string | null
+          autor_email: string | null
+          criado_em: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
     }
     Views: { [_ in never]: never }
     Functions: {
@@ -35,10 +142,24 @@ export type Database = {
       e_ativo: { Args: Record<string, never>; Returns: boolean }
       e_gestor: { Args: Record<string, never>; Returns: boolean }
       e_admin: { Args: Record<string, never>; Returns: boolean }
+      ferramenta_tem_historico: { Args: { p_id: string }; Returns: boolean }
+      remover_ferramenta: { Args: { p_id: string }; Returns: 'removida' | 'arquivada' }
+      arquivar_ferramenta: { Args: { p_id: string }; Returns: undefined }
+      restaurar_ferramenta: { Args: { p_id: string }; Returns: undefined }
     }
-    Enums: { papel: Papel }
+    Enums: {
+      papel: Papel
+      disponibilidade: Disponibilidade
+      motivo_indisponibilidade: MotivoIndisponibilidade
+      estado_conservacao: EstadoConservacao
+      tipo_identificacao: TipoIdentificacao
+    }
     CompositeTypes: { [_ in never]: never }
   }
 }
 
 export type Perfil = Database['public']['Tables']['perfis']['Row']
+export type Categoria = Database['public']['Tables']['categorias']['Row']
+export type FerramentaRow = Database['public']['Tables']['ferramentas']['Row']
+export type FerramentaInsert = Database['public']['Tables']['ferramentas']['Insert']
+export type RegistoAuditoria = Database['public']['Tables']['auditoria']['Row']

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { LayoutAutenticado } from './app/LayoutAutenticado'
-import { NAVEGACAO } from './app/navegacao'
+import { GESTAO, NAVEGACAO } from './app/navegacao'
 import { EcraMensagem } from './auth/AuthLayout'
 import { AuthProvider } from './auth/AuthProvider'
 import { ExigirPapel, RotaProtegida, SoSemSessao } from './auth/RotaProtegida'
@@ -13,6 +13,10 @@ import { Registar } from './pages/auth/Registar'
 import { EmConstrucao } from './pages/EmConstrucao'
 import { Inicio } from './pages/Inicio'
 import { NaoEncontrado } from './pages/NaoEncontrado'
+import { Categorias } from './pages/ferramentas/Categorias'
+import { FichaFerramenta } from './pages/ferramentas/FichaFerramenta'
+import { EditarFerramenta, NovaFerramenta } from './pages/ferramentas/FormularioFerramenta'
+import { ListaFerramentas } from './pages/ferramentas/ListaFerramentas'
 import { Perfil } from './pages/Perfil'
 import { Utilizadores } from './pages/Utilizadores'
 
@@ -24,7 +28,6 @@ const queryClient = new QueryClient({
 
 // As páginas provisórias são substituídas nas tasks seguintes.
 const provisorias: Array<{ rota: string; titulo: string; descricao: string }> = [
-  { rota: '/ferramentas', titulo: 'Ferramentas', descricao: 'Lista de ferramentas, estado e localização.' },
   { rota: '/ler', titulo: 'Ler código', descricao: 'Leitura de QR, código de barras ou tag NFC.' },
   { rota: '/minhas', titulo: 'As minhas ferramentas', descricao: 'Ferramentas que tem em sua posse.' },
   { rota: '/reservas', titulo: 'Reservas', descricao: 'Reservas informativas de ferramentas.' },
@@ -72,6 +75,20 @@ export default function App() {
             <Route element={<RotaProtegida><LayoutAutenticado /></RotaProtegida>}>
               <Route index element={<Inicio />} />
               <Route path="perfil" element={<Perfil />} />
+              <Route path="ferramentas" element={<ListaFerramentas />} />
+              <Route path="ferramentas/:id" element={<FichaFerramenta />} />
+              <Route
+                path="ferramentas/nova"
+                element={<ExigirPapel papeis={GESTAO}><NovaFerramenta /></ExigirPapel>}
+              />
+              <Route
+                path="ferramentas/:id/editar"
+                element={<ExigirPapel papeis={GESTAO}><EditarFerramenta /></ExigirPapel>}
+              />
+              <Route
+                path="ferramentas/categorias"
+                element={<ExigirPapel papeis={GESTAO}><Categorias /></ExigirPapel>}
+              />
               <Route
                 path="utilizadores"
                 element={

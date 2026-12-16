@@ -1,0 +1,205 @@
+import { useState, type ReactNode } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { eGestor } from '../../app/navegacao'
+import { formatarDataHora } from '../../lib/datas'
+import { useAuth } from '../../auth/contexto'
+import {
+  Aviso,
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  classesBotao,
+  Dialogo,
+  PageHeader,
+  StatusBadge,
+} from '../../components/ui'
+import { useArquivarFerramenta, useFerramenta, useRemoverFerramenta } from '../../features/ferramentas/api'
+import {
+  etiquetaEstado,
+  formatarPeso,
+  localizacao,
+  ROTULOS_CONSERVACAO,
+  ROTULOS_IDENTIFICACAO,
+  ROTULOS_MOTIVO,
+} from '../../features/ferramentas/modelo'
+
+function Campo({ rotulo, children }: { rotulo: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="rotulo text-[11px] text-texto-suave">{rotulo}</dt>
+      <dd className="mt-0.5 break-words">{children}</dd>
+    </div>
+  )
+}
+
+export function FichaFerramenta() {
+  const { id } = useParams()
+  const navegar = useNavigate()
+  const { perfil } = useAuth()
+  const gestor = eGestor(perfil?.papel)
+  const { data: f, isPending, error } = useFerramenta(id)
+  const remover = useRemoverFerramenta()
+  const arquivar = useArquivarFerramenta()
+  const [confirmarRemover, setConfirmarRemover] = useState(false)
+  const [mensagem, setMensagem] = useState<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null)
+
+  if (isPending) return <p className="text-sm text-texto-suave">A carregar...</p>
+  if (error) return <Aviso tipo="erro">{error.message}</Aviso>
+  if (!f) {
+    return (
+      <>
+        <PageHeader titulo="Ferramenta não encontrada" descricao="A ferramenta não existe ou foi removida." />
+        <Link to="/ferramentas" className={classesBotao()}>
+          Voltar às ferramentas
+        </Link>
+      </>
+    )
+  }
+
+  const etiqueta = etiquetaEstado(f)
+
+  function executarRemover() {
+    if (!f) return
+    remover.mutate(f.id, {
+      onSuccess: (resultado) => {
+        setConfirmarRemover(false)
+        if (resultado === 'removida') navegar('/ferramentas', { replace: true })
+        else setMensagem({ tipo: 'sucesso', texto: 'A ferramenta tem histórico e foi arquivada.' })
+      },
+      onError: (e) => {
+        setConfirmarRemover(false)
+        setMensagem({ tipo: 'erro', texto: e.message })
+      },
+    })
+  }
+
+  function alternarArquivo() {
+    if (!f) return
+    arquivar.mutate(
+      { id: f.id, arquivar: !f.arquivada },
+      {
+        onSuccess: () =>
+          setMensagem({ tipo: 'sucesso', texto: f.arquivada ? 'Ferramenta restaurada.' : 'Ferramenta arquivada.' }),
+        onError: (e) => setMensagem({ tipo: 'erro', texto: e.message }),
+      },
+    )
+  }
+
+  return (
+    <>
+      <div className="mb-3">
+        <Link to="/ferramentas" className="rotulo text-xs text-destaque hover:underline">
+          Voltar às ferramentas
+        </Link>
+      </div>
+      <PageHeader
+        titulo={f.nome}
+        descricao={
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="font-mono">{f.codigo_interno}</span>
+            <StatusBadge estado={etiqueta.estado} texto={etiqueta.texto} />
+          </span>
+        }
+        acoes={
+          gestor && (
+            <>
+              <Link to={`/ferramentas/${f.id}/editar`} className={classesBotao('primario')}>
+                Editar
+              </Link>
+              <Button variante="secundario" onClick={alternarArquivo} aCarregar={arquivar.isPending}>
+                {f.arquivada ? 'Restaurar' : 'Arquivar'}
+              </Button>
+              <Button variante="perigo" onClick={() => setConfirmarRemover(true)}>
+                Remover
+              </Button>
+            </>
+          )
+        }
+      />
+
+      {mensagem && (
+        <Aviso tipo={mensagem.tipo} aoFechar={() => setMensagem(null)} className="mb-4">
+          {mensagem.texto}
+        </Aviso>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader titulo="Resumo" />
+          <CardBody>
+            <dl className="grid gap-4 sm:grid-cols-2">
+              <Campo rotulo="Localização">
+                <span className="font-semibold text-marinho">{localizacao(f)}</span>
+              </Campo>
+              <Campo rotulo="Local físico na ferramentaria">{f.local_fisico}</Campo>
+              <Campo rotulo="Categoria">{f.categoria?.nome}</Campo>
+              <Campo rotulo="Estado de conservação">{ROTULOS_CONSERVACAO[f.estado_conservacao]}</Campo>
+              <Campo rotulo="Peso">{formatarPeso(f.peso_kg)}</Campo>
+              <Campo rotulo="Identificação">
+                {f.id_rastreamento ? (
+                  <>
+                    <span className="font-mono">{f.id_rastreamento}</span>
+                    {f.tipo_identificacao && (
+                      <span className="text-texto-suave"> ({ROTULOS_IDENTIFICACAO[f.tipo_identificacao]})</span>
+                    )}
+                  </>
+                ) : (
+                  'Sem identificação associada'
+                )}
+              </Campo>
+              {f.disponibilidade === 'indisponivel' && f.motivo_indisponibilidade && (
+                <div className="sm:col-span-2">
+                  <Campo rotulo="Motivo de indisponibilidade">
+                    {ROTULOS_MOTIVO[f.motivo_indisponibilidade]}
+                    {f.nota_indisponibilidade && <p className="mt-1 text-texto-suave">{f.nota_indisponibilidade}</p>}
+                  </Campo>
+                </div>
+              )}
+              <div className="sm:col-span-2">
+                <Campo rotulo="Observações">
+                  <span className="whitespace-pre-line">{f.observacoes || 'Sem observações.'}</span>
+                </Campo>
+              </div>
+            </dl>
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardHeader titulo="Registo" />
+          <CardBody>
+            <dl className="grid gap-4">
+              <Campo rotulo="Criada em">{formatarDataHora(f.criado_em)}</Campo>
+              <Campo rotulo="Última alteração">
+                {formatarDataHora(f.atualizado_em)}
+              </Campo>
+              {f.arquivada && f.arquivada_em && (
+                <Campo rotulo="Arquivada em">
+                  {formatarDataHora(f.arquivada_em)}
+                </Campo>
+              )}
+            </dl>
+          </CardBody>
+        </Card>
+      </div>
+
+      <Dialogo
+        aberto={confirmarRemover}
+        titulo="Remover ferramenta"
+        textoConfirmar="Remover"
+        perigo
+        aProcessar={remover.isPending}
+        aoConfirmar={executarRemover}
+        aoCancelar={() => setConfirmarRemover(false)}
+      >
+        <p>
+          Remover <strong>{f.nome}</strong> ({f.codigo_interno})?
+        </p>
+        <p className="mt-2 text-texto-suave">
+          Se a ferramenta tiver histórico de utilização, manutenção ou estado, é arquivada em vez de apagada, para não
+          perder o histórico.
+        </p>
+      </Dialogo>
+    </>
+  )
+}

@@ -19,7 +19,12 @@ export type ItemNavegacao = {
 }
 
 const TODOS: Papel[] = ['utilizador', 'responsavel', 'administrador']
-const GESTAO: Papel[] = ['responsavel', 'administrador']
+export const GESTAO: Papel[] = ['responsavel', 'administrador']
+
+/** Administrador ou responsável. */
+export function eGestor(papel: Papel | undefined): boolean {
+  return papel !== undefined && GESTAO.includes(papel)
+}
 
 export const NAVEGACAO: ItemNavegacao[] = [
   { rota: '/', rotulo: 'Início', papeis: TODOS, principalMovel: true },
