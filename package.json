@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest --run",
     "test:watch": "vitest",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "vapid:gerar": "node scripts/gerar-chaves-vapid.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

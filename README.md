@@ -18,12 +18,14 @@ npm run dev
 | `npm test` | Testes (Vitest) |
 | `npm run lint` | Lint (oxlint) |
 | `npm run build` | Build de produção para `dist/` |
+| `npm run vapid:gerar` | Gera as chaves VAPID das notificações push |
 
 ## Configuração
 
 - Supabase: ver [docs/configuracao-supabase.md](docs/configuracao-supabase.md).
 - Netlify: o `netlify.toml` já define o build e o redirecionamento SPA. Basta ligar o repositório e definir as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. Defina também `VITE_APP_URL` com o endereço público, usado nas etiquetas QR e tags NFC.
 - Leitura de códigos, etiquetas e NFC: ver [docs/leitura-e-etiquetas.md](docs/leitura-e-etiquetas.md).
+- Notificações e push (agendamento, chaves VAPID, Edge Function): ver [docs/notificacoes.md](docs/notificacoes.md).
 
 ## Estrutura
 

@@ -21,6 +21,7 @@ import { ListaFerramentas } from './pages/ferramentas/ListaFerramentas'
 import { MinhasFerramentas } from './pages/MinhasFerramentas'
 import { Etiquetas } from './pages/Etiquetas'
 import { Ler } from './pages/Ler'
+import { Notificacoes } from './pages/Notificacoes'
 import { Perfil } from './pages/Perfil'
 import { Reservas } from './pages/Reservas'
 import { Vencimentos } from './pages/Vencimentos'
@@ -79,6 +80,7 @@ export default function App() {
               <Route path="minhas" element={<MinhasFerramentas />} />
               <Route path="ler" element={<Ler />} />
               <Route path="reservas" element={<Reservas />} />
+              <Route path="notificacoes" element={<Notificacoes />} />
               <Route
                 path="auditoria"
                 element={<ExigirPapel papeis={GESTAO}><Auditoria /></ExigirPapel>}

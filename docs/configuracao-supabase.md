@@ -140,6 +140,10 @@ A auditoria continua só de leitura: ninguém, nem o administrador, a altera ou 
 
 Fica registado na auditoria: ferramentas, categorias, contas (papéis e estado), anexos, utilizações, manutenção, alertas e reservas. O histórico de estado tem a sua própria tabela, no separador "Estado" de cada ferramenta.
 
+## 3j. Migração da Task 12 (notificações)
+
+Execute `supabase/migrations/20261215000010_notificacoes.sql` e depois o teste `supabase/tests/0010_notificacoes.sql`. Os passos seguintes (agendamento, chaves VAPID, Edge Function) estão em [notificacoes.md](notificacoes.md).
+
 ## 4. Autenticação
 
 Authentication > Sign In / Providers > **Email**:

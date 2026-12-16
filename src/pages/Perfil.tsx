@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/contexto'
 import { ROTULOS_PAPEL } from '../app/navegacao'
 import { Button, Card, CardBody, CardHeader, Input, PageHeader } from '../components/ui'
+import { CartaoPush } from '../features/notificacoes/CartaoPush'
 import { traduzirErro } from '../lib/erros'
 import { supabase } from '../lib/supabase'
 import {
@@ -143,6 +144,9 @@ export function Perfil() {
       <div className="grid gap-6 lg:grid-cols-2">
         <DadosConta />
         <AlterarPalavraPasse />
+      </div>
+      <div className="mt-6">
+        <CartaoPush />
       </div>
     </>
   )

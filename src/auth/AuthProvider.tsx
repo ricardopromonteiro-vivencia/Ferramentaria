@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
+import { desativarPush, suportePush } from '../features/notificacoes/push'
 import { traduzirErro } from '../lib/erros'
 import { AuthContext, type EstadoAuth } from './contexto'
 
@@ -62,6 +63,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const sair = useCallback(async () => {
+    // Este dispositivo deixa de receber os avisos desta conta (o próximo a entrar não vê os de quem saiu)
+    try {
+      if (suportePush()) await desativarPush()
+    } catch {
+      // Sem rede, ou sem service worker: a sessão termina na mesma
+    }
     await supabase.auth.signOut()
     queryClient.clear()
   }, [queryClient])

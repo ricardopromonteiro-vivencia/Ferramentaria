@@ -1,0 +1,14 @@
+{
+  "name": "Ferramentaria Cimertex",
+  "short_name": "Ferramentaria",
+  "description": "Gestão das ferramentas da ferramentaria",
+  "lang": "pt-PT",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#002060",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

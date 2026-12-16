@@ -38,6 +38,7 @@ export const NAVEGACAO: ItemNavegacao[] = [
     principalMovel: true,
   },
   { rota: '/reservas', rotulo: 'Reservas', papeis: TODOS },
+  { rota: '/notificacoes', rotulo: 'Notificações', papeis: TODOS },
   { rota: '/painel', rotulo: 'Dashboard', papeis: GESTAO },
   { rota: '/vencimentos', rotulo: 'A vencer e vencidos', papeis: GESTAO },
   { rota: '/etiquetas', rotulo: 'Etiquetas', papeis: GESTAO },

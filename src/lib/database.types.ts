@@ -15,6 +15,7 @@ export type TipoAnexo = 'foto' | 'certificado' | 'manual' | 'outro'
 export type TipoEventoEstado = 'disponibilidade' | 'conservacao'
 export type TipoEventoManutencao = 'renovacao' | 'reparacao' | 'inspecao' | 'licenca'
 export type TipoAlerta = 'inspecao' | 'licenca' | 'manutencao'
+export type TipoNotificacao = 'vencimento' | 'atraso' | 'conflito_reserva' | 'transferencia' | 'teste'
 
 export type Json = string | number | boolean | null | { [k: string]: Json | undefined } | Json[]
 
@@ -326,6 +327,37 @@ export type Database = {
           },
         ]
       }
+      notificacoes: {
+        Row: {
+          id: string
+          destinatario_id: string
+          tipo: TipoNotificacao
+          titulo: string
+          corpo: string
+          url: string | null
+          ferramenta_id: string | null
+          chave: string
+          criada_em: string
+          lida_em: string | null
+          push_enviado_em: string | null
+          push_tentativas: number
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      push_subscricoes: {
+        // O endereço e as chaves do dispositivo nunca chegam ao cliente
+        Row: {
+          id: string
+          utilizador_id: string
+          agente: string | null
+          criada_em: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       auditoria: {
         Row: {
           id: number
@@ -409,6 +441,13 @@ export type Database = {
         }
         Returns: Array<Database['public']['Tables']['auditoria']['Row'] & { total: number }>
       }
+      guardar_subscricao_push: {
+        Args: { p_endpoint: string; p_p256dh: string; p_auth: string; p_agente?: string | null }
+        Returns: string
+      }
+      remover_subscricao_push: { Args: { p_endpoint: string }; Returns: undefined }
+      marcar_notificacoes_lidas: { Args: { p_ids?: string[] | null }; Returns: number }
+      enviar_notificacao_teste: { Args: Record<string, never>; Returns: string }
       criar_reserva: {
         Args: { p_ferramenta: string; p_inicio: string; p_fim: string; p_notas?: string | null }
         Returns: string
@@ -437,6 +476,7 @@ export type FerramentaRow = Database['public']['Tables']['ferramentas']['Row']
 export type FerramentaInsert = Database['public']['Tables']['ferramentas']['Insert']
 export type Anexo = Database['public']['Tables']['anexos']['Row']
 export type EventoManutencaoRow = Database['public']['Tables']['eventos_manutencao']['Row']
+export type Notificacao = Database['public']['Tables']['notificacoes']['Row']
 export type Reserva = Database['public']['Tables']['reservas']['Row']
 export type AlertaConfig = Database['public']['Tables']['alertas_config']['Row']
 export type HistoricoEstado = Database['public']['Tables']['historico_estado']['Row']

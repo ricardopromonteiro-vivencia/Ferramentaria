@@ -1,0 +1,7 @@
+# Configuração mínima para publicar as Edge Functions com a CLI do Supabase.
+# O projeto é ligado com: npx supabase link --project-ref winbvnfguubvjxohtcpo
+project_id = "ferramentaria"
+
+# Chamada pelo pg_cron com um segredo próprio (x-cron-secret), e não com o token de um utilizador
+[functions.enviar-push]
+verify_jwt = false

@@ -8,6 +8,8 @@ type AppLayoutProps = {
   papel: Papel
   nome: string
   aoSair?: () => void
+  /** Número de notificações por ler. */
+  naoLidas?: number
 }
 
 function classeLigacaoLateral({ isActive }: { isActive: boolean }) {
@@ -19,7 +21,16 @@ function classeLigacaoLateral({ isActive }: { isActive: boolean }) {
   )
 }
 
-export function AppLayout({ papel, nome, aoSair }: AppLayoutProps) {
+function Contador({ n }: { n: number }) {
+  if (n <= 0) return null
+  return (
+    <span className="ml-2 inline-flex min-w-5 items-center justify-center rounded-base bg-destaque px-1.5 text-[11px] text-white">
+      {n > 99 ? '99+' : n}
+    </span>
+  )
+}
+
+export function AppLayout({ papel, nome, aoSair, naoLidas = 0 }: AppLayoutProps) {
   const itens = navegacaoPara(papel)
   const principais = itens.filter((i) => i.principalMovel)
   const [menuAberto, setMenuAberto] = useState(false)
@@ -37,6 +48,7 @@ export function AppLayout({ papel, nome, aoSair }: AppLayoutProps) {
           {itens.map((i) => (
             <NavLink key={i.rota} to={i.rota} end={i.rota === '/'} className={classeLigacaoLateral}>
               {i.rotulo}
+              {i.rota === '/notificacoes' && <Contador n={naoLidas} />}
             </NavLink>
           ))}
         </nav>
@@ -102,6 +114,7 @@ export function AppLayout({ papel, nome, aoSair }: AppLayoutProps) {
           )}
         >
           Mais
+          <Contador n={naoLidas} />
         </button>
       </nav>
 
@@ -131,6 +144,7 @@ export function AppLayout({ papel, nome, aoSair }: AppLayoutProps) {
                   className={classeLigacaoLateral}
                 >
                   {i.rotulo}
+                  {i.rota === '/notificacoes' && <Contador n={naoLidas} />}
                 </NavLink>
               ))}
             </nav>
