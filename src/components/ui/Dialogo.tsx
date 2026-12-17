@@ -53,13 +53,15 @@ export function Dialogo({
         role="dialog"
         aria-modal="true"
         aria-labelledby={idTitulo}
-        className="relative w-full max-w-md rounded-t-base bg-superficie p-5 shadow-xl sm:rounded-base sm:p-6"
+        className="relative flex max-h-[92dvh] w-full max-w-md flex-col rounded-t-base bg-superficie shadow-xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-base"
       >
-        <h2 id={idTitulo} className="text-xl">
+        <h2 id={idTitulo} className="shrink-0 px-5 pt-5 text-xl sm:px-6 sm:pt-6">
           {titulo}
         </h2>
-        {children && <div className="mt-3 text-sm text-texto">{children}</div>}
-        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        {children && (
+          <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 text-sm text-texto sm:px-6">{children}</div>
+        )}
+        <div className="mt-4 flex shrink-0 flex-col-reverse gap-2 border-t border-linha px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-6 sm:pb-6">
           <Button ref={refCancelar} variante="secundario" onClick={aoCancelar} disabled={aProcessar}>
             {textoCancelar}
           </Button>

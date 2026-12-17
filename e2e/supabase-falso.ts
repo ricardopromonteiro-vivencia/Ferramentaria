@@ -109,7 +109,13 @@ export async function simularSupabase(page: Page, papel: Papel = 'utilizador'): 
       const queUm = (pedido.headers()['accept'] ?? '').includes('vnd.pgrst.object')
       return json(queUm ? perfil : [perfil])
     }
-    if (url.pathname === '/rest/v1/ferramentas') return json(FERRAMENTAS)
+    if (url.pathname === '/rest/v1/ferramentas') {
+      const queUm = (pedido.headers()['accept'] ?? '').includes('vnd.pgrst.object')
+      const filtro = url.searchParams.get('id')
+      if (!filtro) return json(FERRAMENTAS)
+      const encontradas = FERRAMENTAS.filter((f) => f.id === filtro.replace('eq.', ''))
+      return json(queUm ? (encontradas[0] ?? null) : encontradas)
+    }
     if (url.pathname === '/rest/v1/categorias') return json([categoria])
     // Contagens (notificações por ler): o total vem no cabeçalho Content-Range
     if (url.pathname === '/rest/v1/notificacoes') return json([], 200, { 'content-range': '*/0' })

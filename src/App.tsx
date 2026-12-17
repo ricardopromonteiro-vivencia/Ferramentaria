@@ -13,6 +13,7 @@ import { RecuperarPalavraPasse } from './pages/auth/RecuperarPalavraPasse'
 import { Registar } from './pages/auth/Registar'
 import { Inicio } from './pages/Inicio'
 import { NaoEncontrado } from './pages/NaoEncontrado'
+import { Ajuda } from './pages/Ajuda'
 import { Auditoria } from './pages/Auditoria'
 import { Categorias } from './pages/ferramentas/Categorias'
 import { FichaFerramenta } from './pages/ferramentas/FichaFerramenta'
@@ -75,6 +76,7 @@ export default function App() {
             <Route element={<RotaProtegida><LayoutAutenticado /></RotaProtegida>}>
               <Route index element={<Inicio />} />
               <Route path="perfil" element={<Perfil />} />
+              <Route path="ajuda" element={<Ajuda />} />
               <Route path="minhas" element={<MinhasFerramentas />} />
               <Route path="ler" element={<Ler />} />
               <Route path="reservas" element={<Reservas />} />

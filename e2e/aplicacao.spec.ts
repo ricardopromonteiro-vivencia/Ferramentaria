@@ -131,6 +131,58 @@ test.describe('Telemóvel', () => {
   })
 })
 
+test.describe('Telemóvel pequeno: diálogos', () => {
+  test.use({ viewport: { width: 324, height: 622 } })
+
+  test('o formulário de manutenção cabe no ecrã e deixa-se percorrer, com os botões sempre visíveis', async ({ page }) => {
+    await simularSupabase(page, 'responsavel')
+    await iniciarSessao(page)
+    await page.goto('/ferramentas/1?separador=manutencao')
+    await page.getByRole('button', { name: 'Registar manutenção' }).click()
+    const dialogo = page.getByRole('dialog', { name: 'Registar manutenção' })
+    await expect(dialogo).toBeVisible()
+
+    const caixa = await dialogo.boundingBox()
+    expect(caixa!.y).toBeGreaterThanOrEqual(0)
+    expect(caixa!.y + caixa!.height).toBeLessThanOrEqual(622)
+
+    // Os botões ficam à vista sem percorrer, e o último campo alcança-se a percorrer o conteúdo
+    await expect(dialogo.getByRole('button', { name: 'Registar', exact: true })).toBeInViewport()
+    await expect(dialogo.getByRole('button', { name: 'Cancelar' })).toBeInViewport()
+    const notas = dialogo.getByLabel('Notas')
+    await notas.scrollIntoViewIfNeeded()
+    await expect(notas).toBeInViewport()
+    await expect(dialogo.getByRole('button', { name: 'Registar', exact: true })).toBeInViewport()
+  })
+})
+
+test.describe('Ajuda', () => {
+  for (const [papel, vê, nãoVê] of [
+    ['utilizador', 'Levantar uma ferramenta', 'Dashboard'],
+    ['responsavel', 'Dashboard', 'Gerir utilizadores'],
+    ['administrador', 'Gerir utilizadores', ''],
+  ] as const) {
+    test(`mostra só o que o ${papel} pode usar`, async ({ page }) => {
+      await simularSupabase(page, papel)
+      await iniciarSessao(page)
+      await page.goto('/ajuda')
+      await expect(page.getByRole('heading', { name: 'Ajuda', level: 1 })).toBeVisible()
+      await expect(page.getByRole('heading', { name: vê, level: 3, exact: true })).toBeVisible()
+      if (nãoVê) await expect(page.getByRole('heading', { name: nãoVê, level: 3, exact: true })).toHaveCount(0)
+      await expect(page).toHaveTitle('Ajuda | Ferramentaria Cimertex')
+    })
+  }
+
+  test('a pesquisa filtra os tópicos', async ({ page }) => {
+    await simularSupabase(page, 'utilizador')
+    await iniciarSessao(page)
+    await page.goto('/ajuda')
+    await page.getByLabel('Pesquisar na ajuda').fill('zzzz')
+    await expect(page.getByText('Nada na ajuda corresponde')).toBeVisible()
+    await page.getByLabel('Pesquisar na ajuda').fill('reserva')
+    await expect(page.getByRole('heading', { name: 'Reservas', level: 3 })).toBeVisible()
+  })
+})
 test('o manifesto e os ícones são servidos', async ({ request }) => {
   const manifesto = await (await request.get('/manifest.webmanifest')).json()
   expect(manifesto.lang).toBe('pt-PT')

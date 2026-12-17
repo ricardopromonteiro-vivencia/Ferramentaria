@@ -45,6 +45,7 @@ export const NAVEGACAO: ItemNavegacao[] = [
   { rota: '/exportar', rotulo: 'Exportar dados', papeis: GESTAO },
   { rota: '/auditoria', rotulo: 'Auditoria', papeis: GESTAO },
   { rota: '/utilizadores', rotulo: 'Utilizadores', papeis: ['administrador'] },
+  { rota: '/ajuda', rotulo: 'Ajuda', papeis: TODOS },
   { rota: '/perfil', rotulo: 'O meu perfil', papeis: TODOS },
 ]
 
