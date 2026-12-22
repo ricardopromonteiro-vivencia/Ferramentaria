@@ -196,7 +196,7 @@ export const SECCOES_AJUDA: SeccaoAjuda[] = [
         titulo: 'Manutenção, inspeções e licenças',
         papeis: GESTAO,
         texto: [
-          'No separador "Manutenção" registe renovações, reparações, inspeções e licenças, com a data, a validade, o responsável e um documento, se existir.',
+          'No separador "Manutenção" registe renovações, reparações, inspeções, calibrações e licenças, com a data, a validade, o responsável e um documento, se existir.',
           'Pode criar alertas com data de vencimento. A aplicação avisa com a antecedência que escolher (por omissão, 30, 15 e 7 dias).',
         ],
       },

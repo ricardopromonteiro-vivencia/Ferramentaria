@@ -5,7 +5,7 @@ import { ROTULOS_TIPO_ANEXO } from '../anexos/ficheiros'
 import { useRegistarEvento } from './api'
 import { ALERTA_DO_EVENTO, paraInputData, ROTULOS_TIPO_ALERTA, ROTULOS_TIPO_EVENTO } from './modelo'
 
-const TIPOS: TipoEventoManutencao[] = ['inspecao', 'licenca', 'reparacao', 'renovacao']
+const TIPOS: TipoEventoManutencao[] = ['inspecao', 'licenca', 'reparacao', 'renovacao', 'calibracao']
 
 type DialogoEventoProps = {
   ferramenta: { id: string; nome: string }

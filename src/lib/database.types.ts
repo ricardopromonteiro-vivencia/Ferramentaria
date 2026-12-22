@@ -13,7 +13,7 @@ export type TipoIdentificacao = 'qr' | 'barras' | 'nfc'
 export type AcaoAuditoria = 'inserir' | 'alterar' | 'remover'
 export type TipoAnexo = 'foto' | 'certificado' | 'manual' | 'outro'
 export type TipoEventoEstado = 'disponibilidade' | 'conservacao'
-export type TipoEventoManutencao = 'renovacao' | 'reparacao' | 'inspecao' | 'licenca'
+export type TipoEventoManutencao = 'renovacao' | 'reparacao' | 'inspecao' | 'licenca' | 'calibracao'
 export type TipoAlerta = 'inspecao' | 'licenca' | 'manutencao'
 export type TipoNotificacao = 'vencimento' | 'atraso' | 'conflito_reserva' | 'transferencia' | 'teste'
 

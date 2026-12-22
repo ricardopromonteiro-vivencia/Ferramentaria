@@ -23,6 +23,7 @@ export const ROTULOS_TIPO_EVENTO: Record<TipoEventoManutencao, string> = {
   reparacao: 'Reparação',
   inspecao: 'Inspeção',
   licenca: 'Licença',
+  calibracao: 'Calibração',
 }
 
 /** Alerta que um registo atualiza quando tem validade. */
@@ -31,6 +32,7 @@ export const ALERTA_DO_EVENTO: Record<TipoEventoManutencao, TipoAlerta> = {
   licenca: 'licenca',
   renovacao: 'manutencao',
   reparacao: 'manutencao',
+  calibracao: 'manutencao',
 }
 
 export const DIAS_AVISO_POR_DEFEITO = [30, 15, 7]

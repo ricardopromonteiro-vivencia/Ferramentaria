@@ -204,8 +204,12 @@ export async function enviarPush(
     })
     if (resposta.ok) return 'enviado'
     if (resposta.status === 404 || resposta.status === 410) return 'expirada'
+    // Para os logs da função: o serviço de push explica o motivo no corpo (sem endereço completo do dispositivo)
+    const motivo = (await resposta.text().catch(() => '')).slice(0, 300)
+    console.error(`Push recusado por ${new URL(subscricao.endpoint).host}: ${resposta.status} ${motivo}`)
     return 'erro'
-  } catch {
+  } catch (e) {
+    console.error(`Push falhou na ligação a ${new URL(subscricao.endpoint).host}: ${(e as Error).message}`)
     return 'erro'
   }
 }

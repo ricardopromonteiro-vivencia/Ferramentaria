@@ -186,7 +186,7 @@ export function SeparadorManutencao({ ferramenta, podeGerir }: SeparadorManutenc
       <Card>
         <CardHeader
           titulo="Registos de manutenção"
-          descricao="Renovações, reparações, inspeções e licenças."
+          descricao="Renovações, reparações, inspeções, calibrações e licenças."
           acoes={
             podeGerir && (
               <Button variante="destaque" onClick={() => setNovoEvento(true)}>
