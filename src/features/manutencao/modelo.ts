@@ -2,7 +2,14 @@ import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
 import type { Estado } from '../../components/ui'
 import type { AlertaConfig, EventoManutencaoRow, TipoAlerta, TipoEventoManutencao } from '../../lib/database.types'
 
-type Basica = { id: string; nome: string; codigo_interno: string; arquivada: boolean }
+/** dono só existe nas ferramentas pessoais. */
+type Basica = {
+  id: string
+  nome: string
+  codigo_interno: string
+  arquivada: boolean
+  dono?: { nome: string } | null
+}
 
 /** Alerta com a ferramenta a que pertence (página "A vencer e vencidos"). */
 export type AlertaComFerramenta = AlertaConfig & { ferramenta: Basica | null }

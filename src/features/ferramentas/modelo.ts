@@ -9,10 +9,17 @@ import type {
   TipoIdentificacao,
 } from '../../lib/database.types'
 
-/** Ferramenta com categoria e utilizador em posse (resultado da consulta com joins). */
+/** Ferramenta com categoria, utilizador em posse e dono (resultado da consulta com joins). */
 export type Ferramenta = FerramentaRow & {
   categoria: Pick<Categoria, 'id' | 'nome'> | null
   posse: Pick<Perfil, 'id' | 'nome'> | null
+  /** Só nas ferramentas pessoais. */
+  dono: Pick<Perfil, 'id' | 'nome'> | null
+}
+
+/** Ferramenta pessoal: pertence a um utilizador e não à ferramentaria. */
+export function ePessoal(f: Pick<FerramentaRow, 'dono_id'>): boolean {
+  return Boolean(f.dono_id)
 }
 
 export const ROTULOS_DISPONIBILIDADE: Record<Disponibilidade, string> = {
@@ -42,7 +49,10 @@ export const ROTULOS_IDENTIFICACAO: Record<TipoIdentificacao, string> = {
 }
 
 /** Localização derivada: na ferramentaria (local físico) ou na posse de alguém. */
-export function localizacao(f: Pick<Ferramenta, 'disponibilidade' | 'local_fisico' | 'posse'>): string {
+export function localizacao(
+  f: Pick<Ferramenta, 'disponibilidade' | 'local_fisico' | 'posse' | 'dono_id' | 'dono'>,
+): string {
+  if (f.dono_id) return `Posse permanente de ${f.dono?.nome ?? 'utilizador desconhecido'}`
   if (f.disponibilidade === 'em_uso') return `Na posse de ${f.posse?.nome ?? 'utilizador desconhecido'}`
   return `Na ferramentaria: ${f.local_fisico}`
 }

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { UtilizacaoComFerramenta } from '../features/utilizacoes/modelo'
 import { authTeste } from '../test/auth'
 import { ComAuth } from '../test/ComAuth'
+import { ferramentaTeste } from '../test/ferramentas'
 import { MinhasFerramentas } from './MinhasFerramentas'
 
 const devolver = vi.fn()
@@ -46,6 +47,31 @@ vi.mock('../features/utilizacoes/api', () => ({
   useDevolver: () => ({ mutate: devolver, isPending: false }),
 }))
 
+const pessoais = [
+  ferramentaTeste({ id: 'p1', nome: 'Paquímetro', codigo_interno: 'PES-0001', dono_id: 'u1', dono: { id: 'u1', nome: 'Ana Teste' } }),
+  ferramentaTeste({ id: 'p2', nome: 'Alheia', codigo_interno: 'PES-0002', dono_id: 'u2', dono: { id: 'u2', nome: 'Outra' } }),
+  ferramentaTeste({ id: 'f9', nome: 'Da ferramentaria', codigo_interno: 'FER-0009' }),
+]
+vi.mock('../features/ferramentas/api', () => ({
+  useFerramentas: () => ({ data: pessoais, isPending: false, error: null }),
+}))
+vi.mock('../features/manutencao/api', () => ({
+  useTodosAlertas: () => ({
+    data: [
+      {
+        id: 'a1',
+        ferramenta_id: 'p1',
+        tipo: 'manutencao',
+        data_vencimento: '2000-01-01',
+        dias_antecedencia: [30, 15, 7],
+        ativo: true,
+      },
+    ],
+    isPending: false,
+    error: null,
+  }),
+}))
+
 describe('MinhasFerramentas', () => {
   beforeEach(() => {
     devolver.mockReset()
@@ -68,6 +94,15 @@ describe('MinhasFerramentas', () => {
     expect(within(screen.getByRole('table')).getByText('Multímetro')).toBeInTheDocument()
     expect(within(screen.getByRole('table')).queryByText('Rebarbadora')).not.toBeInTheDocument()
     expect(within(screen.getByRole('table')).getByText('Transferida para Rui Sá.')).toBeInTheDocument()
+  })
+
+  it('mostra só as minhas ferramentas pessoais, com o estado das datas', () => {
+    montar()
+    expect(screen.getByRole('link', { name: 'Paquímetro' })).toBeInTheDocument()
+    expect(screen.queryByText('Alheia')).not.toBeInTheDocument()
+    expect(screen.queryByText('Da ferramentaria')).not.toBeInTheDocument()
+    expect(screen.getByText(/Manutenção \(/)).toBeInTheDocument()
+    expect(screen.getByText(/Vencido há/)).toBeInTheDocument()
   })
 
   it('devolve a partir da lista', async () => {

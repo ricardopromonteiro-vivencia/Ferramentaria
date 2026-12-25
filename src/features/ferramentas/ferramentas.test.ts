@@ -20,6 +20,9 @@ describe('modelo', () => {
         ferramentaTeste({ disponibilidade: 'em_uso', utilizador_em_posse: 'u1', posse: { id: 'u1', nome: 'João Silva' } }),
       ),
     ).toBe('Na posse de João Silva')
+    expect(localizacao(ferramentaTeste({ dono_id: 'u7', dono: { id: 'u7', nome: 'Rui Sá' } }))).toBe(
+      'Posse permanente de Rui Sá',
+    )
   })
 
   it('mostra o motivo de indisponibilidade e o arquivo na etiqueta', () => {
@@ -72,6 +75,17 @@ describe('filtrarFerramentas', () => {
     expect(ids(filtrarFerramentas(lista, { ...F, localizacao: 'ferramentaria' }))).toEqual(['1', '3'])
   })
 
+  it('as ferramentas pessoais só aparecem no âmbito pessoais e não entram nas contagens', () => {
+    const comPessoal = [
+      ...lista,
+      ferramentaTeste({ id: '5', nome: 'Paquímetro', dono_id: 'u7', dono: { id: 'u7', nome: 'Rui Sá' } }),
+    ]
+    expect(ids(filtrarFerramentas(comPessoal, F))).toEqual(['1', '2', '3'])
+    expect(ids(filtrarFerramentas(comPessoal, { ...F, ambito: 'pessoais' }))).toEqual(['5'])
+    expect(ids(filtrarFerramentas(comPessoal, { ...F, ambito: 'pessoais', pesquisa: 'rui' }))).toEqual(['5'])
+    expect(contarFerramentas(comPessoal).total).toBe(3)
+  })
+
   it('conta só ferramentas não arquivadas', () => {
     expect(contarFerramentas(lista)).toEqual({ total: 3, disponivel: 1, em_uso: 1, indisponivel: 1 })
   })
@@ -118,7 +132,17 @@ describe('formulário', () => {
       peso_kg: 2.75,
       estado_conservacao: 'bom',
       observacoes: null,
+      dono_id: null,
     })
+  })
+
+  it('ferramenta pessoal: o local é opcional e fica como posse permanente', () => {
+    const pessoal = { ...VALORES_VAZIOS, ...validos, local_fisico: '', dono_id: 'u7' }
+    expect(validarFerramenta(pessoal)).toEqual({})
+    expect(paraBaseDados(pessoal)).toMatchObject({ dono_id: 'u7', local_fisico: 'Posse permanente' })
+    // Ao devolver à ferramentaria, o local tem de ser indicado
+    expect(validarFerramenta({ ...pessoal, dono_id: '' }).local_fisico).toBeDefined()
+    expect(validarFerramenta({ ...pessoal, dono_id: '', local_fisico: 'Posse permanente' }).local_fisico).toBeDefined()
   })
 
   it('carrega valores de uma ferramenta existente', () => {

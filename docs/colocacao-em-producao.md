@@ -5,7 +5,7 @@ Lista pela ordem em que as coisas devem ser feitas. Os detalhes de cada passo es
 ## 1. Supabase
 
 1. Criar o projeto e copiar o URL e a chave pública (anon) em Project Settings > API.
-2. No SQL Editor, executar por ordem todos os ficheiros de `supabase/migrations/` (de `20261215000001` a `20261215000011`). Depois de cada migração, executar o teste com o mesmo número em `supabase/tests/`. Detalhes em [configuracao-supabase.md](configuracao-supabase.md).
+2. No SQL Editor, executar por ordem todos os ficheiros de `supabase/migrations/` (de `20261215000001` a `20261215000013`). Depois de cada migração, executar o teste com o mesmo número em `supabase/tests/`. Detalhes em [configuracao-supabase.md](configuracao-supabase.md).
 3. Em Authentication, definir o URL do site (Site URL) com o endereço do Netlify e acrescentar esse endereço a Redirect URLs. Sem isto, os emails de confirmação e de recuperação da palavra-passe apontam para o sítio errado.
 4. Notificações push: ativar `pg_cron` e `pg_net`, gerar as chaves VAPID, publicar a Edge Function e agendar o envio. Ver [notificacoes.md](notificacoes.md).
 

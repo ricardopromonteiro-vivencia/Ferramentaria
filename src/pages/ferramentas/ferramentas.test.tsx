@@ -38,6 +38,10 @@ vi.mock('../../features/ferramentas/api', () => ({
   useCriarFerramenta: () => ({ mutateAsync: criar, isPending: false }),
   useFerramenta: () => ({ data: ferramentas[0], isPending: false, error: null }),
   useAtualizarFerramenta: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useDefinirDono: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}))
+vi.mock('../../features/utilizadores/api', () => ({
+  useUtilizadores: () => ({ data: [perfilTeste({ id: 'u7', nome: 'Rui Sá' })], isPending: false, error: null }),
 }))
 
 function montar(ui: ReactElement, papel: 'utilizador' | 'responsavel' = 'utilizador', rota = '/') {

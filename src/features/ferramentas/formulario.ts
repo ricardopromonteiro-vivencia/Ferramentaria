@@ -11,6 +11,8 @@ export type ValoresFerramenta = {
   peso: string
   estado_conservacao: EstadoConservacao
   observacoes: string
+  /** Vazio: ferramenta da ferramentaria. Preenchido: ferramenta pessoal desse utilizador. */
+  dono_id: string
 }
 
 export type ErrosFerramenta = Partial<Record<keyof ValoresFerramenta, string>>
@@ -25,7 +27,11 @@ export const VALORES_VAZIOS: ValoresFerramenta = {
   peso: '',
   estado_conservacao: 'bom',
   observacoes: '',
+  dono_id: '',
 }
+
+/** Local guardado nas ferramentas pessoais, que não ficam na ferramentaria. */
+export const LOCAL_POSSE_PERMANENTE = 'Posse permanente'
 
 export function valoresDe(f: FerramentaRow): ValoresFerramenta {
   return {
@@ -38,6 +44,7 @@ export function valoresDe(f: FerramentaRow): ValoresFerramenta {
     peso: f.peso_kg == null ? '' : String(f.peso_kg).replace('.', ','),
     estado_conservacao: f.estado_conservacao,
     observacoes: f.observacoes ?? '',
+    dono_id: f.dono_id ?? '',
   }
 }
 
@@ -56,7 +63,9 @@ export function validarFerramenta(v: ValoresFerramenta): ErrosFerramenta {
   if (!v.categoria_id) erros.categoria_id = 'Escolha a categoria.'
   if (!v.codigo_interno.trim()) erros.codigo_interno = 'Indique o código interno.'
   else if (v.codigo_interno.trim().length > 50) erros.codigo_interno = 'Máximo de 50 caracteres.'
-  if (!v.local_fisico.trim()) erros.local_fisico = 'Indique onde a ferramenta é guardada.'
+  if (!v.local_fisico.trim() && !v.dono_id) erros.local_fisico = 'Indique onde a ferramenta é guardada.'
+  else if (!v.dono_id && v.local_fisico.trim() === LOCAL_POSSE_PERMANENTE)
+    erros.local_fisico = 'Indique onde a ferramenta é guardada.'
   else if (v.local_fisico.trim().length > 120) erros.local_fisico = 'Máximo de 120 caracteres.'
   if (v.tipo_identificacao && !v.id_rastreamento.trim())
     erros.id_rastreamento = 'Indique o valor do código ou tag, ou retire o tipo de identificação.'
@@ -75,10 +84,11 @@ export function paraBaseDados(v: ValoresFerramenta): FerramentaInsert {
     codigo_interno: v.codigo_interno.trim(),
     id_rastreamento: id || null,
     tipo_identificacao: id && v.tipo_identificacao ? v.tipo_identificacao : null,
-    local_fisico: v.local_fisico.trim(),
+    local_fisico: v.local_fisico.trim() || LOCAL_POSSE_PERMANENTE,
     peso_kg: lerPeso(v.peso),
     estado_conservacao: v.estado_conservacao,
     observacoes: v.observacoes.trim() || null,
+    dono_id: v.dono_id || null,
   }
 }
 

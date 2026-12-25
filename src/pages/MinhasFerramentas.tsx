@@ -12,6 +12,17 @@ import {
   StatusBadge,
   type Coluna,
 } from '../components/ui'
+import { useFerramentas } from '../features/ferramentas/api'
+import { etiquetaEstado, ePessoal } from '../features/ferramentas/modelo'
+import { useTodosAlertas } from '../features/manutencao/api'
+import {
+  descreverPrazo,
+  ESTADO_UI,
+  estadoAlerta,
+  ordenarPorUrgencia,
+  ROTULOS_TIPO_ALERTA,
+} from '../features/manutencao/modelo'
+import { formatarDataLocal } from '../lib/datas'
 import { useUtilizacoesDoUtilizador } from '../features/utilizacoes/api'
 import { DialogoUtilizacao } from '../features/utilizacoes/DialogoUtilizacao'
 import {
@@ -45,6 +56,14 @@ export function MinhasFerramentas() {
   const [aDevolver, setADevolver] = useState<UtilizacaoComFerramenta | null>(null)
   const [mensagem, setMensagem] = useState<string | null>(null)
 
+  const { data: todasFerramentas = [], isPending: aCarregarPessoais } = useFerramentas()
+  const { data: alertas = [] } = useTodosAlertas()
+  const [hoje] = useState(() => new Date())
+  // Ferramentas pessoais (posse permanente): o dono consulta, a gestão trata das manutenções
+  const pessoais = useMemo(
+    () => todasFerramentas.filter((f) => ePessoal(f) && f.dono_id === perfil?.id && !f.arquivada),
+    [todasFerramentas, perfil?.id],
+  )
   const emPosse = useMemo(() => data.filter((u) => !u.devolvido_em), [data])
   const historico = useMemo(() => data.filter((u) => u.devolvido_em), [data])
 
@@ -100,6 +119,54 @@ export function MinhasFerramentas() {
         )}
       </Card>
 
+      {(aCarregarPessoais || pessoais.length > 0) && (
+        <Card className="mb-6">
+          <CardHeader
+            titulo="Ferramentas pessoais"
+            descricao="Ficam sempre consigo e só você e a gestão as veem. A gestão regista as manutenções, calibrações e licenças."
+          />
+          {aCarregarPessoais ? (
+            <CardBody>
+              <p className="text-sm text-texto-suave">A carregar...</p>
+            </CardBody>
+          ) : (
+            <ul className="divide-y divide-linha">
+              {pessoais.map((f) => {
+                const proprios = ordenarPorUrgencia(alertas.filter((a) => a.ferramenta_id === f.id && a.ativo)).map((a) => ({
+                  ...a,
+                  ...estadoAlerta(a, hoje),
+                }))
+                const estado = etiquetaEstado(f)
+                return (
+                  <li key={f.id} className="px-4 py-3 sm:px-5">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <Link to={`/ferramentas/${f.id}`} className="font-semibold text-marinho hover:underline">
+                        {f.nome}
+                      </Link>
+                      <span className="font-mono text-xs text-texto-suave">{f.codigo_interno}</span>
+                      {f.disponibilidade === 'indisponivel' && <StatusBadge estado={estado.estado} texto={estado.texto} />}
+                    </div>
+                    {proprios.length === 0 ? (
+                      <p className="mt-1 text-xs text-texto-suave">Sem datas de vencimento registadas.</p>
+                    ) : (
+                      <ul className="mt-2 flex flex-wrap gap-2">
+                        {proprios.map((a) => (
+                          <li key={a.id} className="flex items-center gap-2 text-xs text-texto-suave">
+                            <span>
+                              {ROTULOS_TIPO_ALERTA[a.tipo]} ({formatarDataLocal(a.data_vencimento)})
+                            </span>
+                            <StatusBadge estado={ESTADO_UI[a.nivel]} texto={descreverPrazo(a.dias)} />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </Card>
+      )}
       <Card>
         <CardHeader titulo="Utilizações recentes" />
         <DataTable

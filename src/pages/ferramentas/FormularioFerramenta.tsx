@@ -15,8 +15,10 @@ import {
   useAtualizarFerramenta,
   useCategorias,
   useCriarFerramenta,
+  useDefinirDono,
   useFerramenta,
 } from '../../features/ferramentas/api'
+import { useUtilizadores } from '../../features/utilizadores/api'
 import {
   erroUnicidade,
   paraBaseDados,
@@ -29,11 +31,15 @@ import {
 import { ROTULOS_CONSERVACAO, ROTULOS_IDENTIFICACAO } from '../../features/ferramentas/modelo'
 import type { EstadoConservacao, TipoIdentificacao } from '../../lib/database.types'
 import { ErroApp } from '../../lib/erros'
-import type { Categoria } from '../../lib/database.types'
+import type { Categoria, Perfil } from '../../lib/database.types'
 
 type FormularioProps = {
   inicial: ValoresFerramenta
   categorias: Categoria[]
+  /** Contas que podem ser donas de uma ferramenta pessoal. */
+  utilizadores: Perfil[]
+  /** Na edição, o dono não muda enquanto a ferramenta está em uso: explica porquê. */
+  donoBloqueado?: string
   aGuardar: boolean
   textoGuardar: string
   urlCancelar: string
@@ -45,6 +51,8 @@ type FormularioProps = {
 function Formulario({
   inicial,
   categorias,
+  utilizadores,
+  donoBloqueado,
   aGuardar,
   textoGuardar,
   urlCancelar,
@@ -139,6 +147,27 @@ function Formulario({
 
           <fieldset className="grid gap-4 sm:grid-cols-2">
             <legend className="rotulo mb-3 text-sm text-marinho">Local e características</legend>
+            <div className="sm:col-span-2">
+              <Select
+                rotulo="Pertence a"
+                value={v.dono_id}
+                onChange={(e) => campo('dono_id', e.target.value)}
+                disabled={Boolean(donoBloqueado)}
+                ajuda={
+                  donoBloqueado
+                    ? donoBloqueado
+                    : 'Ferramenta pessoal: fica sempre com essa pessoa, só ela e a gestão a veem, e não pode ser levantada nem reservada. Mantém manutenções, calibrações e licenças.'
+                }
+              >
+                <option value="">Ferramentaria (de todos)</option>
+                {utilizadores.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nome}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            {!v.dono_id && (
             <Input
               rotulo="Local físico na ferramentaria"
               obrigatorio
@@ -147,6 +176,7 @@ function Formulario({
               erro={erros.local_fisico}
               ajuda="Por exemplo, Armário A3, prateleira 2."
             />
+            )}
             <Input
               rotulo="Peso (kg)"
               inputMode="decimal"
@@ -196,6 +226,7 @@ export function NovaFerramenta() {
   const navegar = useNavigate()
   const { data: categorias = [], isPending } = useCategorias()
   const criar = useCriarFerramenta()
+  const { data: perfis = [] } = useUtilizadores()
   // Vindo da leitura de um código desconhecido: preenche o ID de rastreamento
   const [params] = useSearchParams()
   const codigoLido = params.get('codigo')?.trim() ?? ''
@@ -208,6 +239,7 @@ export function NovaFerramenta() {
       <Formulario
         inicial={{ ...VALORES_VAZIOS, id_rastreamento: codigoLido }}
         categorias={categorias}
+        utilizadores={perfis.filter((p) => p.ativo)}
         aGuardar={criar.isPending}
         textoGuardar="Criar ferramenta"
         urlCancelar="/ferramentas"
@@ -226,6 +258,8 @@ export function EditarFerramenta() {
   const { data: f, isPending, error } = useFerramenta(id)
   const { data: categorias = [], isPending: aCarregarCategorias } = useCategorias()
   const atualizar = useAtualizarFerramenta()
+  const definirDono = useDefinirDono()
+  const { data: perfis = [] } = useUtilizadores()
 
   if (isPending || aCarregarCategorias) return <p className="text-sm text-texto-suave">A carregar...</p>
   if (error) return <Aviso tipo="erro">{error.message}</Aviso>
@@ -237,11 +271,15 @@ export function EditarFerramenta() {
       <Formulario
         inicial={valoresDe(f)}
         categorias={categorias}
-        aGuardar={atualizar.isPending}
+        utilizadores={perfis.filter((p) => p.ativo || p.id === f.dono_id)}
+        donoBloqueado={f.disponibilidade === 'em_uso' ? 'A ferramenta está em uso. Registe primeiro a devolução.' : undefined}
+        aGuardar={atualizar.isPending || definirDono.isPending}
         textoGuardar="Guardar alterações"
         urlCancelar={`/ferramentas/${f.id}`}
         conservacaoBloqueada
         aoGuardar={async (v) => {
+          // O dono muda primeiro: se a base de dados recusar, nada mais é guardado
+          if ((v.dono_id || null) !== f.dono_id) await definirDono.mutateAsync({ id: f.id, donoId: v.dono_id || null })
           await atualizar.mutateAsync({ id: f.id, dados: paraBaseDados(v) })
           navegar(`/ferramentas/${f.id}`, { replace: true })
         }}

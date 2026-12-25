@@ -67,6 +67,7 @@ export type Database = {
           motivo_indisponibilidade: MotivoIndisponibilidade | null
           nota_indisponibilidade: string | null
           utilizador_em_posse: string | null
+          dono_id: string | null
           foto_path: string | null
           arquivada: boolean
           arquivada_em: string | null
@@ -84,6 +85,7 @@ export type Database = {
           peso_kg?: number | null
           estado_conservacao?: EstadoConservacao
           observacoes?: string | null
+          dono_id?: string | null
         }
         Update: {
           nome?: string
@@ -106,6 +108,13 @@ export type Database = {
           {
             foreignKeyName: 'ferramentas_utilizador_em_posse_fkey'
             columns: ['utilizador_em_posse']
+            isOneToOne: false
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'ferramentas_dono_id_fkey'
+            columns: ['dono_id']
             isOneToOne: false
             referencedRelation: 'perfis'
             referencedColumns: ['id']
@@ -386,6 +395,7 @@ export type Database = {
       e_admin: { Args: Record<string, never>; Returns: boolean }
       ferramenta_tem_historico: { Args: { p_id: string }; Returns: boolean }
       remover_ferramenta: { Args: { p_id: string }; Returns: 'removida' | 'arquivada' }
+      definir_dono_ferramenta: { Args: { p_ferramenta: string; p_dono: string | null }; Returns: undefined }
       arquivar_ferramenta: { Args: { p_id: string }; Returns: undefined }
       restaurar_ferramenta: { Args: { p_id: string }; Returns: undefined }
       definir_foto_principal: { Args: { p_anexo: string }; Returns: undefined }

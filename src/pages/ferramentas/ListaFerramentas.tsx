@@ -25,7 +25,7 @@ import {
   filtrarFerramentas,
   type FiltroFerramentas,
 } from '../../features/ferramentas/filtro'
-import { etiquetaEstado, localizacao, ROTULOS_DISPONIBILIDADE, type Ferramenta } from '../../features/ferramentas/modelo'
+import { ePessoal, etiquetaEstado, localizacao, ROTULOS_DISPONIBILIDADE, type Ferramenta } from '../../features/ferramentas/modelo'
 import type { Disponibilidade } from '../../lib/database.types'
 
 function Miniatura({ url, nome }: { url?: string; nome: string }) {
@@ -84,7 +84,10 @@ export function ListaFerramentas() {
     },
     ...colunasBase,
   ]
-  const totalVisivel = ferramentas.filter((f) => f.arquivada === filtro.arquivadas).length
+  const pessoais = filtro.ambito === 'pessoais'
+  const totalVisivel = ferramentas.filter(
+    (f) => f.arquivada === filtro.arquivadas && ePessoal(f) === pessoais,
+  ).length
 
   const alterar = <K extends keyof FiltroFerramentas>(chave: K, valor: FiltroFerramentas[K]) =>
     setFiltro((f) => ({ ...f, [chave]: valor }))
@@ -93,7 +96,11 @@ export function ListaFerramentas() {
     <>
       <PageHeader
         titulo="Ferramentas"
-        descricao="Estado e localização de cada ferramenta da ferramentaria."
+        descricao={
+          gestor
+            ? 'Estado e localização de cada ferramenta da ferramentaria. As pessoais (posse permanente) estão no filtro Pertence a.'
+            : 'Estado e localização de cada ferramenta da ferramentaria.'
+        }
         acoes={
           gestor && (
             <>
@@ -113,7 +120,11 @@ export function ListaFerramentas() {
 
       <Card>
         <CardHeader
-          titulo={filtro.arquivadas ? 'Ferramentas arquivadas' : 'Inventário'}
+          titulo={
+            filtro.arquivadas
+              ? pessoais ? 'Ferramentas pessoais arquivadas' : 'Ferramentas arquivadas'
+              : pessoais ? 'Ferramentas pessoais' : 'Inventário'
+          }
           descricao={`${filtradas.length} de ${totalVisivel} ferramentas`}
           acoes={
             gestor && (
@@ -167,6 +178,16 @@ export function ListaFerramentas() {
             <option value="em_posse">Na posse de alguém</option>
           </Select>
           {gestor && (
+            <Select
+              rotulo="Pertence a"
+              value={filtro.ambito}
+              onChange={(e) => alterar('ambito', e.target.value as FiltroFerramentas['ambito'])}
+            >
+              <option value="ferramentaria">Ferramentaria</option>
+              <option value="pessoais">Ferramentas pessoais</option>
+            </Select>
+          )}
+          {gestor && (
             <label className="flex items-center gap-2 text-sm sm:col-span-2 lg:col-span-4">
               <input
                 type="checkbox"
@@ -196,11 +217,13 @@ export function ListaFerramentas() {
             aoClicar={(f) => navegar(`/ferramentas/${f.id}`)}
             aCarregar={isPending}
             vazio={
-              ferramentas.length === 0
-                ? gestor
-                  ? 'Ainda não há ferramentas. Crie primeiro as categorias e depois a primeira ferramenta.'
-                  : 'Ainda não há ferramentas registadas.'
-                : 'Nenhuma ferramenta corresponde aos filtros.'
+              ferramentas.length > 0 && (totalVisivel > 0 || !pessoais)
+                ? 'Nenhuma ferramenta corresponde aos filtros.'
+                : pessoais
+                  ? 'Não há ferramentas pessoais. Indique o dono ao criar ou editar uma ferramenta.'
+                  : gestor
+                    ? 'Ainda não há ferramentas. Crie primeiro as categorias e depois a primeira ferramenta.'
+                    : 'Ainda não há ferramentas registadas.'
             }
           />
         )}

@@ -9,7 +9,7 @@ import type { AlertaConfig } from '../../lib/database.types'
 const RAIZ = ['manutencao'] as const
 
 const SELECAO_EVENTOS = '*, anexo:anexos!eventos_manutencao_anexo_id_fkey(id, nome, bucket, caminho)'
-const SELECAO_ALERTAS = '*, ferramenta:ferramentas!alertas_config_ferramenta_id_fkey(id, nome, codigo_interno, arquivada)'
+const SELECAO_ALERTAS = '*, ferramenta:ferramentas!alertas_config_ferramenta_id_fkey(id, nome, codigo_interno, arquivada, dono:perfis!ferramentas_dono_id_fkey(nome))'
 
 export function useEventosFerramenta(ferramentaId: string | undefined) {
   return useQuery({

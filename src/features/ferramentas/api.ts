@@ -5,7 +5,7 @@ import { supabase } from '../../lib/supabase'
 import type { Ferramenta } from './modelo'
 
 const SELECAO =
-  '*, categoria:categorias!ferramentas_categoria_id_fkey(id, nome), posse:perfis!ferramentas_utilizador_em_posse_fkey(id, nome)'
+  '*, categoria:categorias!ferramentas_categoria_id_fkey(id, nome), posse:perfis!ferramentas_utilizador_em_posse_fkey(id, nome), dono:perfis!ferramentas_dono_id_fkey(id, nome)'
 
 export const CHAVES = {
   ferramentas: ['ferramentas'] as const,
@@ -74,6 +74,18 @@ export function useAtualizarFerramenta() {
         observacoes: dados.observacoes,
       }
       const { error } = await supabase.from('ferramentas').update(edicao).eq('id', id).select('id').single()
+      if (error) throw new ErroApp(error)
+    },
+    onSuccess: () => void invalidar(),
+  })
+}
+
+/** Passa a ferramenta para um dono (pessoal) ou, sem dono, devolve-a à ferramentaria. */
+export function useDefinirDono() {
+  const invalidar = useInvalidarFerramentas()
+  return useMutation({
+    mutationFn: async ({ id, donoId }: { id: string; donoId: string | null }) => {
+      const { error } = await supabase.rpc('definir_dono_ferramenta', { p_ferramenta: id, p_dono: donoId })
       if (error) throw new ErroApp(error)
     },
     onSuccess: () => void invalidar(),

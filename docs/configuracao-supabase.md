@@ -148,6 +148,9 @@ Execute `supabase/migrations/20261215000010_notificacoes.sql` e depois o teste `
 
 No SQL Editor, execute `supabase/migrations/20261215000011_dashboard.sql` e depois `supabase/tests/0011_dashboard.sql`. A função `dashboard_utilizacao` só responde a administradores e responsáveis e limita o período a 400 dias.
 
+## 3l. Migração das ferramentas pessoais
+No SQL Editor, execute supabase/migrations/20261215000012_calibracao.sql (se ainda não o fez), depois supabase/migrations/20261215000013_ferramentas_pessoais.sql e por fim supabase/tests/0013_ferramentas_pessoais.sql. Acrescenta a coluna dono_id às ferramentas: com dono, a ferramenta é pessoal (posse permanente), só o dono e a gestão a veem e não pode ser levantada nem reservada. A migração redefine gerar_notificacoes (avisos de vencimento também para o dono) e dashboard_utilizacao (ignora as pessoais).
+
 ## 4. Autenticação
 
 Authentication > Sign In / Providers > **Email**:

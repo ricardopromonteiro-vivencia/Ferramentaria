@@ -16,6 +16,7 @@ export function ferramentaTeste(parcial: Partial<Ferramenta> = {}): Ferramenta {
     motivo_indisponibilidade: null,
     nota_indisponibilidade: null,
     utilizador_em_posse: null,
+    dono_id: null,
     foto_path: null,
     arquivada: false,
     arquivada_em: null,
@@ -24,6 +25,7 @@ export function ferramentaTeste(parcial: Partial<Ferramenta> = {}): Ferramenta {
     atualizado_em: '2026-12-01T10:00:00Z',
     categoria: { id: 'c1', nome: 'Elétricas' },
     posse: null,
+    dono: null,
     ...parcial,
   }
 }

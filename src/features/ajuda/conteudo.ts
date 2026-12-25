@@ -118,6 +118,15 @@ export const SECCOES_AJUDA: SeccaoAjuda[] = [
         ],
       },
       {
+        id: 'pessoais',
+        titulo: 'Ferramentas pessoais',
+        rota: '/minhas',
+        texto: [
+          'Algumas ferramentas pertencem a uma pessoa e não à ferramentaria. Se tem alguma, aparece em "As minhas ferramentas", no bloco "Ferramentas pessoais", com as datas de vencimento de manutenções, calibrações e licenças.',
+          'Só você e a gestão as veem. Não se levantam nem se reservam. A gestão regista as manutenções e recebe os avisos de vencimento, e você recebe-os também.',
+        ],
+      },
+      {
         id: 'atribuir',
         titulo: 'Atribuir ou transferir para outra pessoa',
         papeis: GESTAO,
@@ -198,6 +207,16 @@ export const SECCOES_AJUDA: SeccaoAjuda[] = [
         texto: [
           'No separador "Manutenção" registe renovações, reparações, inspeções, calibrações e licenças, com a data, a validade, o responsável e um documento, se existir.',
           'Pode criar alertas com data de vencimento. A aplicação avisa com a antecedência que escolher (por omissão, 30, 15 e 7 dias).',
+        ],
+      },
+      {
+        id: 'pessoais-gestao',
+        titulo: 'Gerir ferramentas pessoais',
+        papeis: GESTAO,
+        texto: [
+          'Ao criar ou editar uma ferramenta, escolha em "Pertence a" a pessoa que a tem em posse permanente. Também pode devolvê-la à ferramentaria; para isso não pode estar em uso nem ter reservas por terminar.',
+          'Na lista de ferramentas, o filtro "Pertence a" mostra as pessoais. Elas ficam fora das contagens do início e do dashboard, mas os vencimentos aparecem em "A vencer e vencidos".',
+          'Registe manutenções, calibrações e licenças e crie alertas como nas outras ferramentas. Os avisos de vencimento vão para a gestão e para o dono.',
         ],
       },
       {

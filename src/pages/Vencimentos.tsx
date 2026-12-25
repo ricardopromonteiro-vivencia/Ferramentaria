@@ -41,6 +41,11 @@ const colunas: Coluna<Linha>[] = [
     ),
   },
   { chave: 'codigo', titulo: 'Código', render: (a) => <span className="font-mono text-xs">{a.ferramenta?.codigo_interno}</span> },
+  {
+    chave: 'dono',
+    titulo: 'Pertence a',
+    render: (a) => (a.ferramenta?.dono ? `Pessoal: ${a.ferramenta.dono.nome}` : 'Ferramentaria'),
+  },
   { chave: 'tipo', titulo: 'Tipo', render: (a) => ROTULOS_TIPO_ALERTA[a.tipo] },
   { chave: 'vencimento', titulo: 'Vencimento', render: (a) => formatarDataLocal(a.data_vencimento) },
   {

@@ -33,6 +33,7 @@ import { AcoesUtilizacao } from '../../features/utilizacoes/AcoesUtilizacao'
 import { SeparadorUtilizacao } from '../../features/utilizacoes/SeparadorUtilizacao'
 import { useArquivarFerramenta, useFerramenta, useRemoverFerramenta } from '../../features/ferramentas/api'
 import {
+  ePessoal,
   etiquetaEstado,
   formatarPeso,
   localizacao,
@@ -80,6 +81,9 @@ export function FichaFerramenta() {
   }
 
   const etiqueta = etiquetaEstado(f)
+  const pessoal = ePessoal(f)
+  // O dono só consulta; quem gere é a gestão
+  const urlVoltar = pessoal && !gestor ? '/minhas' : '/ferramentas'
   const aberta = utilizacoes.find((u) => !u.devolvido_em)
 
   function executarRemover() {
@@ -112,8 +116,8 @@ export function FichaFerramenta() {
   return (
     <>
       <div className="mb-3">
-        <Link to="/ferramentas" className="rotulo text-xs text-destaque hover:underline">
-          Voltar às ferramentas
+        <Link to={urlVoltar} className="rotulo text-xs text-destaque hover:underline">
+          {pessoal && !gestor ? 'Voltar às minhas ferramentas' : 'Voltar às ferramentas'}
         </Link>
       </div>
       <PageHeader
@@ -122,6 +126,7 @@ export function FichaFerramenta() {
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-mono">{f.codigo_interno}</span>
             <StatusBadge estado={etiqueta.estado} texto={etiqueta.texto} />
+            {pessoal && <StatusBadge estado="reservado" texto={`Pessoal: ${f.dono?.nome ?? 'sem dono'}`} />}
           </span>
         }
         acoes={
@@ -171,8 +176,8 @@ export function FichaFerramenta() {
             conteudo: (
       <div className="flex flex-col gap-6">
       <AvisosVencimento ferramentaId={f.id} />
-      {perfil && <AvisosReserva ferramentaId={f.id} euId={perfil.id} />}
-      {perfil && (
+      {perfil && !pessoal && <AvisosReserva ferramentaId={f.id} euId={perfil.id} />}
+      {perfil && !pessoal && (
         <AcoesUtilizacao ferramenta={f} aberta={aberta} perfil={perfil} aoMensagem={setMensagem} />
       )}
       {gestor && <AcoesEstado ferramenta={f} aoMensagem={setMensagem} />}
@@ -184,7 +189,11 @@ export function FichaFerramenta() {
               <Campo rotulo="Localização">
                 <span className="font-semibold text-marinho">{localizacao(f)}</span>
               </Campo>
-              <Campo rotulo="Local físico na ferramentaria">{f.local_fisico}</Campo>
+              {pessoal ? (
+                <Campo rotulo="Dono">{f.dono?.nome ?? 'Utilizador desconhecido'}</Campo>
+              ) : (
+                <Campo rotulo="Local físico na ferramentaria">{f.local_fisico}</Campo>
+              )}
               <Campo rotulo="Categoria">{f.categoria?.nome}</Campo>
               <Campo rotulo="Estado de conservação">{ROTULOS_CONSERVACAO[f.estado_conservacao]}</Campo>
               <Campo rotulo="Peso">{formatarPeso(f.peso_kg)}</Campo>
@@ -243,21 +252,29 @@ export function FichaFerramenta() {
       </div>
             ),
           },
-          {
-            id: 'utilizacao',
-            rotulo: 'Utilização',
-            conteudo: <SeparadorUtilizacao ferramentaId={f.id} />,
-          },
+          ...(pessoal
+            ? []
+            : [
+                {
+                  id: 'utilizacao',
+                  rotulo: 'Utilização',
+                  conteudo: <SeparadorUtilizacao ferramentaId={f.id} />,
+                },
+              ]),
           {
             id: 'estado',
             rotulo: 'Estado',
             conteudo: <SeparadorEstado ferramentaId={f.id} />,
           },
+          ...(pessoal
+            ? []
+            : [
           {
             id: 'reservas',
             rotulo: 'Reservas',
             conteudo: perfil ? <SeparadorReservas ferramenta={{ id: f.id, nome: f.nome, arquivada: f.arquivada }} perfil={perfil} /> : null,
           },
+              ]),
           {
             id: 'manutencao',
             rotulo: 'Manutenção',
