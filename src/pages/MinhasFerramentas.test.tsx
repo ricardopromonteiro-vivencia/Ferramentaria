@@ -52,6 +52,7 @@ const pessoais = [
   ferramentaTeste({ id: 'p2', nome: 'Alheia', codigo_interno: 'PES-0002', dono_id: 'u2', dono: { id: 'u2', nome: 'Outra' } }),
   ferramentaTeste({ id: 'f9', nome: 'Da ferramentaria', codigo_interno: 'FER-0009' }),
 ]
+vi.mock('../features/anexos/api', () => ({ useUrlsAssinadas: () => ({ data: {} }) }))
 vi.mock('../features/ferramentas/api', () => ({
   useFerramentas: () => ({ data: pessoais, isPending: false, error: null }),
 }))

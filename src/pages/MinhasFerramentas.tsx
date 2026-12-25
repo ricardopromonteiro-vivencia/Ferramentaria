@@ -12,6 +12,9 @@ import {
   StatusBadge,
   type Coluna,
 } from '../components/ui'
+import { useUrlsAssinadas } from '../features/anexos/api'
+import { caminhoMiniatura } from '../features/anexos/ficheiros'
+import { Miniatura } from '../features/anexos/Miniatura'
 import { useFerramentas } from '../features/ferramentas/api'
 import { etiquetaEstado, ePessoal } from '../features/ferramentas/modelo'
 import { useTodosAlertas } from '../features/manutencao/api'
@@ -63,6 +66,10 @@ export function MinhasFerramentas() {
   const pessoais = useMemo(
     () => todasFerramentas.filter((f) => ePessoal(f) && f.dono_id === perfil?.id && !f.arquivada),
     [todasFerramentas, perfil?.id],
+  )
+  const { data: miniaturas = {} } = useUrlsAssinadas(
+    'fotos',
+    pessoais.map((f) => (f.foto_path ? caminhoMiniatura(f.foto_path) : '')),
   )
   const emPosse = useMemo(() => data.filter((u) => !u.devolvido_em), [data])
   const historico = useMemo(() => data.filter((u) => u.devolvido_em), [data])
@@ -138,7 +145,9 @@ export function MinhasFerramentas() {
                 }))
                 const estado = etiquetaEstado(f)
                 return (
-                  <li key={f.id} className="px-4 py-3 sm:px-5">
+                  <li key={f.id} className="flex items-start gap-3 px-4 py-3 sm:px-5">
+                    <Miniatura url={f.foto_path ? miniaturas[caminhoMiniatura(f.foto_path)] : undefined} nome={f.nome} />
+                    <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <Link to={`/ferramentas/${f.id}`} className="font-semibold text-marinho hover:underline">
                         {f.nome}
@@ -160,6 +169,7 @@ export function MinhasFerramentas() {
                         ))}
                       </ul>
                     )}
+                    </div>
                   </li>
                 )
               })}

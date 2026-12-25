@@ -19,6 +19,7 @@ import { tabelaFerramentas } from '../../features/exportacao/dados'
 import { descreverFiltroFerramentas } from '../../features/exportacao/documentos'
 import { useUrlsAssinadas } from '../../features/anexos/api'
 import { caminhoMiniatura } from '../../features/anexos/ficheiros'
+import { Miniatura } from '../../features/anexos/Miniatura'
 import { useCategorias, useFerramentas } from '../../features/ferramentas/api'
 import {
   FILTRO_FERRAMENTAS_INICIAL,
@@ -28,13 +29,6 @@ import {
 import { ePessoal, etiquetaEstado, localizacao, ROTULOS_DISPONIBILIDADE, type Ferramenta } from '../../features/ferramentas/modelo'
 import type { Disponibilidade } from '../../lib/database.types'
 
-function Miniatura({ url, nome }: { url?: string; nome: string }) {
-  return (
-    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-base bg-fundo">
-      {url && <img src={url} alt={`Fotografia de ${nome}`} className="h-full w-full object-cover" loading="lazy" />}
-    </div>
-  )
-}
 
 const colunasBase: Coluna<Ferramenta>[] = [
   {
