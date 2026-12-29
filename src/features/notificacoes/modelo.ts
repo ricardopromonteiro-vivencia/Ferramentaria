@@ -3,6 +3,7 @@ import type { TipoNotificacao } from '../../lib/database.types'
 export const ROTULOS_TIPO_NOTIFICACAO: Record<TipoNotificacao, string> = {
   vencimento: 'Vencimento',
   atraso: 'Devolução',
+  devolucao_prevista: 'Devolução',
   conflito_reserva: 'Reserva',
   transferencia: 'Transferência',
   teste: 'Teste',

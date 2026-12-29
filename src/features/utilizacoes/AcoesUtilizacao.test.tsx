@@ -43,6 +43,7 @@ const aberta = (parcial: Partial<UtilizacaoDetalhada> = {}): UtilizacaoDetalhada
   inicio: new Date(2026, 0, 1, 9, 0).toISOString(),
   devolucao_prevista: null,
   indeterminada: true,
+    externo: false,
   devolvido_em: null,
   devolvido_por: null,
   notas: null,
@@ -254,7 +255,7 @@ describe('AcoesUtilizacao', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Atribuir a utilizador' }))
     const dialogo = screen.getByRole('dialog', { name: 'Atribuir a utilizador' })
     const opcoes = within(within(dialogo).getByLabelText(/^Utilizador/)).getAllByRole('option').map((o) => o.textContent)
-    expect(opcoes).toEqual(['Escolher...', 'Ana Costa', 'Rui Sá'])
+    expect(opcoes).toEqual(['Escolher...', 'Filial/Agente/Departamento', 'Ana Costa', 'Rui Sá'])
 
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Atribuir' }))
     expect(within(dialogo).getByText('Escolha o utilizador.')).toBeInTheDocument()
@@ -268,6 +269,7 @@ describe('AcoesUtilizacao', () => {
       {
         ferramentaId: 'f1',
         utilizadorId: 'u2',
+        externo: false,
         entrega: { p_devolucao_prevista: null, p_indeterminada: true },
         notas: '',
         posseEsperada: null,
@@ -277,6 +279,39 @@ describe('AcoesUtilizacao', () => {
     )
   })
 
+  it('atribuir a filial, agente ou departamento exige notas e data prevista', async () => {
+    const aoMensagem = montar(ferramentaTeste({ id: 'f1' }), 'responsavel')
+    atribuir.mockImplementation((_v, opcoes) => opcoes.onSuccess())
+    await userEvent.click(screen.getByRole('button', { name: 'Atribuir a utilizador' }))
+    const dialogo = screen.getByRole('dialog', { name: 'Atribuir a utilizador' })
+    const utilizador = within(dialogo).getByLabelText(/^Utilizador/)
+    expect(within(utilizador).getAllByRole('option')[1]).toHaveTextContent('Filial/Agente/Departamento')
+    await userEvent.selectOptions(utilizador, 'Filial/Agente/Departamento')
+
+    // Sem opção "Indeterminada": a data prevista é obrigatória
+    expect(within(dialogo).queryByLabelText('Devolução')).not.toBeInTheDocument()
+    expect(within(dialogo).getByLabelText(/^Data e hora previstas/)).toBeInTheDocument()
+    expect(within(dialogo).getByLabelText(/^Notas/)).toBeRequired()
+
+    await userEvent.selectOptions(within(dialogo).getByLabelText(/Estado do equipamento/), 'bom')
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Atribuir' }))
+    expect(within(dialogo).getByText('Indique para onde vai a ferramenta e ao cuidado de quem.')).toBeInTheDocument()
+    expect(atribuir).not.toHaveBeenCalled()
+
+    await userEvent.type(within(dialogo).getByLabelText(/^Notas/), 'Filial Porto, ao cuidado do Sr. Silva')
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Atribuir' }))
+    expect(atribuir).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ferramentaId: 'f1',
+        utilizadorId: null,
+        externo: true,
+        notas: 'Filial Porto, ao cuidado do Sr. Silva',
+        entrega: { p_devolucao_prevista: expect.any(String), p_indeterminada: false },
+      }),
+      expect.any(Object),
+    )
+    expect(aoMensagem).toHaveBeenCalledWith({ tipo: 'sucesso', texto: expect.stringContaining('filial, agente ou departamento') })
+  })
   it('o responsável transfere sem listar a pessoa que já tem a ferramenta', async () => {
     montar(emUso({ id: 'f1' }), 'responsavel', 'u1', aberta())
     expect(screen.getByRole('button', { name: 'Devolver' })).toBeInTheDocument()
@@ -284,7 +319,7 @@ describe('AcoesUtilizacao', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Transferir' }))
     const dialogo = screen.getByRole('dialog', { name: 'Transferir para outro utilizador' })
     const opcoes = within(within(dialogo).getByLabelText(/^Utilizador/)).getAllByRole('option').map((o) => o.textContent)
-    expect(opcoes).toEqual(['Escolher...', 'Ana Costa'])
+    expect(opcoes).toEqual(['Escolher...', 'Filial/Agente/Departamento', 'Ana Costa'])
   })
 
   it('ferramenta indisponível ou arquivada não tem ações de levantamento', () => {

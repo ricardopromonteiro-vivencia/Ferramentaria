@@ -4,7 +4,7 @@ import { Button, Card, CardBody, CardHeader, StatusBadge } from '../../component
 import { formatarDataHoraCurta } from '../../lib/datas'
 import type { Perfil } from '../../lib/database.types'
 import { useUtilizadores } from '../utilizadores/api'
-import type { Ferramenta } from '../ferramentas/modelo'
+import { descreverPosse, type Ferramenta } from '../ferramentas/modelo'
 import { DialogoUtilizacao, type TipoAcao } from './DialogoUtilizacao'
 import { emAtraso, textoPrevisao, type UtilizacaoDetalhada } from './modelo'
 
@@ -46,7 +46,7 @@ export function AcoesUtilizacao({ ferramenta: f, aberta, perfil, aoMensagem }: A
         {f.disponibilidade === 'em_uso' && (
           <div className="flex flex-col gap-1 text-sm">
             <p>
-              Na posse de <strong>{f.posse?.nome ?? 'utilizador desconhecido'}</strong>
+              Na posse de <strong>{descreverPosse(f.posse?.nome, f.posse_externa)}</strong>
               {minha && ' (você)'}
               {aberta && <> desde {formatarDataHoraCurta(aberta.inicio)}</>}.
             </p>

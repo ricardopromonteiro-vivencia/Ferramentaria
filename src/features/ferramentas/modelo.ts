@@ -48,12 +48,18 @@ export const ROTULOS_IDENTIFICACAO: Record<TipoIdentificacao, string> = {
   nfc: 'Tag NFC',
 }
 
+/** Nome mostrado para quem tem a ferramenta; se foi para uma filial, agente ou departamento, diz-se. */
+export function descreverPosse(nome: string | null | undefined, externa?: boolean): string {
+  const pessoa = nome ?? 'utilizador desconhecido'
+  return externa ? `Filial, agente ou departamento (atribuída por ${pessoa})` : pessoa
+}
+
 /** Localização derivada: na ferramentaria (local físico) ou na posse de alguém. */
 export function localizacao(
-  f: Pick<Ferramenta, 'disponibilidade' | 'local_fisico' | 'posse' | 'dono_id' | 'dono'>,
+  f: Pick<Ferramenta, 'disponibilidade' | 'local_fisico' | 'posse' | 'dono_id' | 'dono'> & { posse_externa?: boolean },
 ): string {
   if (f.dono_id) return `Posse permanente de ${f.dono?.nome ?? 'utilizador desconhecido'}`
-  if (f.disponibilidade === 'em_uso') return `Na posse de ${f.posse?.nome ?? 'utilizador desconhecido'}`
+  if (f.disponibilidade === 'em_uso') return `Na posse de ${descreverPosse(f.posse?.nome, f.posse_externa)}`
   return `Na ferramentaria: ${f.local_fisico}`
 }
 

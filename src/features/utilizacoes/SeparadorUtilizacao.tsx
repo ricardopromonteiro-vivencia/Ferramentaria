@@ -16,7 +16,11 @@ const colunas: Coluna<UtilizacaoDetalhada>[] = [
     chave: 'utilizador',
     titulo: 'Utilizador',
     ocultarEmCartao: true,
-    render: (u) => <span className="font-semibold text-marinho">{u.utilizador?.nome ?? 'Conta removida'}</span>,
+    render: (u) => (
+      <span className="font-semibold text-marinho">
+        {u.externo ? `Filial, agente ou departamento (atribuída por ${u.utilizador?.nome ?? 'conta removida'})` : (u.utilizador?.nome ?? 'Conta removida')}
+      </span>
+    ),
   },
   {
     chave: 'estado',
@@ -124,7 +128,7 @@ export function SeparadorUtilizacao({ ferramentaId }: { ferramentaId: string }) 
         colunas={colunas}
         linhas={filtradas}
         chaveLinha={(u) => u.id}
-        tituloCartao={(u) => u.utilizador?.nome ?? 'Conta removida'}
+        tituloCartao={(u) => (u.externo ? 'Filial, agente ou departamento' : (u.utilizador?.nome ?? 'Conta removida'))}
         aCarregar={isPending}
         vazio={data.length > 0 ? 'Nenhum registo corresponde aos filtros.' : 'Esta ferramenta ainda não foi utilizada.'}
       />

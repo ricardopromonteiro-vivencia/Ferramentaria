@@ -15,7 +15,13 @@ export type TipoAnexo = 'foto' | 'certificado' | 'manual' | 'outro'
 export type TipoEventoEstado = 'disponibilidade' | 'conservacao'
 export type TipoEventoManutencao = 'renovacao' | 'reparacao' | 'inspecao' | 'licenca' | 'calibracao'
 export type TipoAlerta = 'inspecao' | 'licenca' | 'manutencao' | 'calibracao'
-export type TipoNotificacao = 'vencimento' | 'atraso' | 'conflito_reserva' | 'transferencia' | 'teste'
+export type TipoNotificacao =
+  | 'vencimento'
+  | 'atraso'
+  | 'conflito_reserva'
+  | 'transferencia'
+  | 'teste'
+  | 'devolucao_prevista'
 
 export type Json = string | number | boolean | null | { [k: string]: Json | undefined } | Json[]
 
@@ -67,6 +73,8 @@ export type Database = {
           motivo_indisponibilidade: MotivoIndisponibilidade | null
           nota_indisponibilidade: string | null
           utilizador_em_posse: string | null
+          /** A ferramenta está numa filial, agente ou departamento (utilizador_em_posse é quem atribuiu). */
+          posse_externa: boolean
           dono_id: string | null
           foto_path: string | null
           arquivada: boolean
@@ -178,6 +186,8 @@ export type Database = {
           inicio: string
           devolucao_prevista: string | null
           indeterminada: boolean
+          /** Atribuída a uma filial, agente ou departamento (utilizador_id é quem atribuiu). */
+          externo: boolean
           devolvido_em: string | null
           devolvido_por: string | null
           notas: string | null
@@ -413,12 +423,13 @@ export type Database = {
       atribuir_ferramenta: {
         Args: {
           p_ferramenta: string
-          p_utilizador: string
+          p_utilizador?: string | null
           p_devolucao_prevista?: string | null
           p_indeterminada?: boolean
           p_notas?: string | null
           p_posse_esperada?: string | null
           p_estado_conservacao?: EstadoConservacao | null
+          p_externo?: boolean
         }
         Returns: string
       }

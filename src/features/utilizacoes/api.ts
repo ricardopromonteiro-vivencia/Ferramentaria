@@ -94,13 +94,16 @@ export function useAtribuir() {
     mutationFn: async ({
       ferramentaId,
       utilizadorId,
+      externo = false,
       entrega,
       notas,
       posseEsperada,
       estadoConservacao,
     }: {
       ferramentaId: string
-      utilizadorId: string
+      /** Ignorado (null) quando é atribuída a uma filial, agente ou departamento. */
+      utilizadorId: string | null
+      externo?: boolean
       entrega: Entrega
       notas: string
       posseEsperada: string | null
@@ -109,7 +112,8 @@ export function useAtribuir() {
     }) => {
       const { error } = await supabase.rpc('atribuir_ferramenta', {
         p_ferramenta: ferramentaId,
-        p_utilizador: utilizadorId,
+        p_utilizador: externo ? null : utilizadorId,
+        p_externo: externo,
         ...entrega,
         p_notas: notas.trim() || null,
         p_posse_esperada: posseEsperada,

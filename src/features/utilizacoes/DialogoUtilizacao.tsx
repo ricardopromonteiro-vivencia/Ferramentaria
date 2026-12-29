@@ -29,6 +29,9 @@ type DialogoUtilizacaoProps = {
   aoConcluir: (mensagem: string) => void
 }
 
+/** Valor da lista de utilizadores para uma filial, agente ou departamento. */
+const EXTERNO = '__externo__'
+
 const TITULOS: Record<TipoAcao, string> = {
   levantar: 'Levantar ferramenta',
   atribuir: 'Atribuir a utilizador',
@@ -70,12 +73,15 @@ export function DialogoUtilizacao({
   const [estado, setEstado] = useState<EstadoConservacao | ''>('')
   const [erroEstado, setErroEstado] = useState<string>()
   const [erroUtilizador, setErroUtilizador] = useState<string>()
+  const [erroNotas, setErroNotas] = useState<string>()
   const [erroGeral, setErroGeral] = useState<string>()
 
   const aProcessar = levantar.isPending || atribuir.isPending || devolver.isPending
   const precisaEntrega = tipo !== 'devolver'
   const precisaUtilizador = tipo === 'atribuir' || tipo === 'transferir'
   const candidatos = utilizadores.filter((u) => u.ativo && u.id !== posseId)
+  const externo = precisaUtilizador && utilizadorId === EXTERNO
+  const modoEfetivo: ModoEntrega = externo ? 'prevista' : modo
 
   function confirmar() {
     setErroGeral(undefined)
@@ -91,15 +97,17 @@ export function DialogoUtilizacao({
       return
     }
 
-    const eEntrega = validarEntrega(modo, valor, new Date())
+    const eEntrega = validarEntrega(modoEfetivo, valor, new Date())
     const eUtilizador = precisaUtilizador && !utilizadorId ? 'Escolha o utilizador.' : undefined
     const eEstado = !estado ? 'Indique o estado em que o equipamento se encontra.' : undefined
+    const eNotas = externo && !notas.trim() ? 'Indique para onde vai a ferramenta e ao cuidado de quem.' : undefined
+    setErroNotas(eNotas)
     setErroEntrega(eEntrega)
     setErroUtilizador(eUtilizador)
     setErroEstado(eEstado)
-    if (eEntrega || eUtilizador || eEstado || !estado) return
+    if (eEntrega || eUtilizador || eEstado || eNotas || !estado) return
 
-    const entrega = entregaParaRpc(modo, valor)
+    const entrega = entregaParaRpc(modoEfetivo, valor)
     if (tipo === 'levantar') {
       levantar.mutate(
         { ferramentaId: ferramenta.id, entrega, notas, posseEsperada: posseId ?? null, estadoConservacao: estado },
@@ -114,9 +122,11 @@ export function DialogoUtilizacao({
         },
       )
     } else {
-      const nome = candidatos.find((u) => u.id === utilizadorId)?.nome ?? 'utilizador'
+      const nome = externo
+        ? 'filial, agente ou departamento'
+        : (candidatos.find((u) => u.id === utilizadorId)?.nome ?? 'utilizador')
       atribuir.mutate(
-        { ferramentaId: ferramenta.id, utilizadorId, entrega, notas, posseEsperada: posseId ?? null, estadoConservacao: estado },
+        { ferramentaId: ferramenta.id, utilizadorId: externo ? null : utilizadorId, externo, entrega, notas, posseEsperada: posseId ?? null, estadoConservacao: estado },
         {
           onSuccess: () => aoConcluir(`${ferramenta.nome} atribuída a ${nome}.`),
           onError: (e) => setErroGeral(e.message),
@@ -150,10 +160,14 @@ export function DialogoUtilizacao({
             rotulo="Utilizador"
             obrigatorio
             value={utilizadorId}
-            onChange={(e) => setUtilizadorId(e.target.value)}
+            onChange={(e) => {
+              setUtilizadorId(e.target.value)
+              setErroUtilizador(undefined)
+            }}
             erro={erroUtilizador}
           >
             <option value="">Escolher...</option>
+            <option value={EXTERNO}>Filial/Agente/Departamento</option>
             {candidatos.map((u) => (
               <option key={u.id} value={u.id}>
                 {u.nome}
@@ -164,13 +178,17 @@ export function DialogoUtilizacao({
 
         {precisaEntrega && (
           <>
-            <Select rotulo="Devolução" value={modo} onChange={(e) => setModo(e.target.value as ModoEntrega)}>
-              <option value="prevista">Data prevista</option>
-              <option value="indeterminada">Indeterminada</option>
-            </Select>
-            {modo === 'prevista' && (
+            {!externo && (
+              <Select rotulo="Devolução" value={modo} onChange={(e) => setModo(e.target.value as ModoEntrega)}>
+                <option value="prevista">Data prevista</option>
+                <option value="indeterminada">Indeterminada</option>
+              </Select>
+            )}
+            {modoEfetivo === 'prevista' && (
               <Input
                 rotulo="Data e hora previstas"
+                obrigatorio={externo}
+                ajuda={externo ? 'No dia previsto, o responsável e a gestão recebem um aviso automático.' : undefined}
                 type="datetime-local"
                 value={valor}
                 min={minimo}
@@ -205,9 +223,18 @@ export function DialogoUtilizacao({
         <Textarea
           rotulo={tipo === 'devolver' ? 'Notas sobre o estado ao devolver' : 'Notas'}
           value={notas}
-          onChange={(e) => setNotas(e.target.value)}
+          obrigatorio={externo}
+          onChange={(e) => {
+            setNotas(e.target.value)
+            setErroNotas(undefined)
+          }}
+          erro={erroNotas}
           maxLength={1000}
-          ajuda="Opcional. Por exemplo, a obra ou o local onde vai ser usada."
+          ajuda={
+            externo
+              ? 'Indique para onde vai a ferramenta e ao cuidado de quem.'
+              : 'Opcional. Por exemplo, a obra ou o local onde vai ser usada.'
+          }
           className="min-h-20"
         />
       </div>

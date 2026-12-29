@@ -19,6 +19,7 @@ function util(parcial: Partial<UtilizacaoComFerramenta>): UtilizacaoComFerrament
     inicio: new Date(2026, 11, 10, 9, 0).toISOString(),
     devolucao_prevista: null,
     indeterminada: true,
+  externo: false,
     devolvido_em: null,
     devolvido_por: null,
     notas: null,

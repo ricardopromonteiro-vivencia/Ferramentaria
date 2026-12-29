@@ -82,7 +82,7 @@ describe('tabelas', () => {
   const agora = new Date('2026-06-15T12:00:00Z')
   const base = {
     id: 'u', ferramenta_id: 'f', utilizador_id: 'a', registado_por: 'a', criado_em: '', devolvido_por: null,
-    notas: null, notas_devolucao: null,
+    notas: null, notas_devolucao: null, externo: false,
   }
   const lista: UtilizacaoExport[] = [
     { ...base, inicio: '2026-06-15T08:00:00Z', devolucao_prevista: '2026-06-15T10:00:00Z', indeterminada: false, devolvido_em: '2026-06-15T09:30:00Z',

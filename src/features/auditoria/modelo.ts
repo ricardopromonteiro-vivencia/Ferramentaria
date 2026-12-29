@@ -80,6 +80,8 @@ const ROTULOS_CAMPO: Record<string, string> = {
   fim: 'Fim',
   devolucao_prevista: 'Devolução prevista',
   indeterminada: 'Entrega indeterminada',
+  externo: 'Filial, agente ou departamento',
+  posse_externa: 'Posse externa',
   devolvido_em: 'Devolvida em',
   devolvido_por: 'Devolvida por',
   notas: 'Notas',
