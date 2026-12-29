@@ -109,7 +109,7 @@ Execute `supabase/migrations/20261215000007_manutencao.sql` e depois o teste `su
 Cria:
 
 - Tabela `eventos_manutencao`: renovações, reparações, inspeções e licenças, com data, validade, responsável ou entidade, notas e um documento já carregado da ferramenta.
-- Tabela `alertas_config`: um alerta por tipo (inspeção, licença, manutenção) em cada ferramenta, com data de vencimento e até 6 avisos antes (1 a 365 dias). Por defeito avisa a 30, 15 e 7 dias, e no dia do vencimento.
+- Tabela `alertas_config`: um alerta por tipo (inspeção, licença, manutenção, calibração) em cada ferramenta, com data de vencimento e até 6 avisos antes (1 a 365 dias). Por defeito avisa a 30, 15 e 7 dias, e no dia do vencimento.
 - Função `registar_evento_manutencao`: regista o evento e, se pedido, atualiza o alerta com a nova validade (inspeção para o alerta de inspeção, licença para licença, renovação e reparação para manutenção).
 - Regras: todos veem os registos e os alertas; só administrador e responsável criam, corrigem e removem. Tudo fica na auditoria.
 - Uma ferramenta com registos de manutenção é arquivada em vez de apagada.
@@ -197,7 +197,7 @@ Authentication > Emails > Templates.
 
 ## 5. Primeiro administrador
 
-1. Registe-se na aplicação com o email que vai ser administrador e confirme o email.
+1. No Supabase, em Authentication > Users > Add user > Create new user, crie a conta com o email do administrador e uma palavra-passe, com Auto Confirm User ligado.
 2. Abra `supabase/scripts/criar_primeiro_administrador.sql`, substitua o email e execute no SQL Editor.
 3. Saia e volte a entrar na aplicação (ou recarregue a página). Passa a ver as áreas de gestão.
 
@@ -211,3 +211,28 @@ Os tipos em `src/lib/database.types.ts` são mantidos à mão. Podem ser gerados
 npx supabase login
 npx supabase gen types typescript --project-id winbvnfguubvjxohtcpo > src/lib/database.types.ts
 ```
+
+## 3m. Alerta de calibração
+
+No SQL Editor, execute supabase/migrations/20261215000014_alerta_calibracao.sql (depois da 0013). Acrescenta o tipo de alerta Calibração. Os registos de calibração com validade passam a atualizar o alerta de calibração (antes atualizavam o de manutenção), e os avisos de vencimento dizem Calibração. Os alertas de manutenção já existentes não são alterados.
+
+## 3n. Estado do equipamento ao levantar
+
+No SQL Editor, execute supabase/migrations/20261215000015_estado_ao_levantar.sql (depois da 0014) e depois supabase/tests/0015_estado_ao_levantar.sql. A função levantar_ferramenta ganha o parâmetro p_estado_conservacao. A aplicação exige-o ao levantar. Se for diferente do estado registado, a ferramenta passa a ter esse estado e fica uma entrada no histórico de estado. Na base de dados o parâmetro é opcional, para não quebrar chamadas antigas.
+
+## 3o. Estado do equipamento ao atribuir e transferir
+
+No SQL Editor, execute supabase/migrations/20261215000016_estado_ao_atribuir.sql (depois da 0015) e depois supabase/tests/0016_estado_ao_atribuir.sql. A função atribuir_ferramenta, usada também na transferência, ganha o parâmetro p_estado_conservacao, e a aplicação exige-o. A lógica comum com o levantamento fica numa função interna. Na base de dados o parâmetro continua opcional.
+
+## 3p. Criação de contas pelo administrador
+
+A aplicação deixou de ter registo público. Só o administrador cria contas, em **Utilizadores > Criar utilizador** (nome e email).
+
+1. Publicar a função (uma vez, e depois de qualquer alteração): `npx supabase functions deploy criar-utilizador`. Não precisa de segredos novos: usa os que o Supabase já dá às funções.
+2. Em Authentication > Sign In / Providers, desligar **Allow new users to sign up**. Este passo é essencial: sem ele, quem tiver a chave pública ainda cria contas diretamente na API. A criação pelo administrador continua a funcionar porque corre com a chave de serviço, dentro da função.
+
+Como funciona:
+- A função confirma que quem chama é um administrador ativo e valida o nome e o email.
+- Gera uma palavra-passe de 12 caracteres (letras e números, sem 0/O/1/l/I), cria a conta com o email já confirmado e o papel utilizador, e devolve a palavra-passe uma única vez. Não a guarda nem a escreve em logs.
+- Depois de criar, a aplicação mostra as credenciais e o botão **Enviar email**, que abre o programa de email do dispositivo (Outlook, Gmail, etc.) com a mensagem de boas-vindas já escrita, incluindo o endereço, o email, a palavra-passe e a indicação de a alterar em "O meu perfil".
+- Se a janela for fechada sem enviar, a palavra-passe já não se pode consultar. O utilizador pode usar "Esqueceu-se da palavra-passe?" no ecrã de entrada.

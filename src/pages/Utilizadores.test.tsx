@@ -16,6 +16,7 @@ const lista = [
 vi.mock('../features/utilizadores/api', () => ({
   useUtilizadores: () => ({ data: lista, isPending: false, error: null }),
   useAtualizarUtilizador: () => ({ mutate, isPending: false }),
+  useCriarUtilizador: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 
 function montar() {
@@ -87,5 +88,13 @@ describe('Utilizadores', () => {
     expect(within(linhaEu).queryByRole('button', { name: 'Desativar' })).not.toBeInTheDocument()
     await userEvent.selectOptions(within(linhaEu).getByLabelText('Papel de Admin Principal'), 'responsavel')
     expect(screen.getByRole('dialog')).toHaveTextContent('Vai deixar de ter acesso à gestão de utilizadores')
+  })
+
+  it('o botão Criar utilizador abre o formulário com nome e email obrigatórios', async () => {
+    montar()
+    await userEvent.click(screen.getByRole('button', { name: 'Criar utilizador' }))
+    const dialogo = screen.getByRole('dialog', { name: 'Criar utilizador' })
+    expect(within(dialogo).getByLabelText(/Nome/)).toBeRequired()
+    expect(within(dialogo).getByLabelText(/Email/)).toBeRequired()
   })
 })

@@ -6,7 +6,6 @@ import { describe, expect, it, vi } from 'vitest'
 import { authTeste } from '../../test/auth'
 import { ComAuth } from '../../test/ComAuth'
 import { Entrar } from './Entrar'
-import { Registar } from './Registar'
 
 function montar(ui: ReactNode, valor = authTeste({ sessao: null, perfil: null })) {
   render(
@@ -41,28 +40,10 @@ describe('Entrar', () => {
     expect(auth.entrar).toHaveBeenCalledWith('ana@exemplo.pt', 'errada123')
     expect(await screen.findByRole('alert')).toHaveTextContent('Email ou palavra-passe incorretos.')
   })
-})
 
-describe('Registar', () => {
-  it('cria a conta e pede confirmação do email', async () => {
-    const auth = montar(<Registar />)
-    await userEvent.type(screen.getByLabelText('Nome'), 'Ana Costa')
-    await userEvent.type(screen.getByLabelText('Email'), 'ana@exemplo.pt')
-    await userEvent.type(screen.getByLabelText('Palavra-passe'), 'ferram3nta')
-    await userEvent.type(screen.getByLabelText('Confirmar palavra-passe'), 'ferram3nta')
-    await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
-    expect(auth.registar).toHaveBeenCalledWith('Ana Costa', 'ana@exemplo.pt', 'ferram3nta')
-    expect(await screen.findByText('Confirme o email')).toBeInTheDocument()
-  })
-
-  it('recusa palavras-passe diferentes', async () => {
-    const auth = montar(<Registar />)
-    await userEvent.type(screen.getByLabelText('Nome'), 'Ana Costa')
-    await userEvent.type(screen.getByLabelText('Email'), 'ana@exemplo.pt')
-    await userEvent.type(screen.getByLabelText('Palavra-passe'), 'ferram3nta')
-    await userEvent.type(screen.getByLabelText('Confirmar palavra-passe'), 'outra1234')
-    await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
-    expect(screen.getByText('As palavras-passe não coincidem.')).toBeInTheDocument()
-    expect(auth.registar).not.toHaveBeenCalled()
+  it('não oferece criar conta: as contas são criadas pelo administrador', () => {
+    montar(<Entrar />)
+    expect(screen.queryByRole('link', { name: /criar conta/i })).not.toBeInTheDocument()
+    expect(screen.getByText(/Peça ao administrador/)).toBeInTheDocument()
   })
 })

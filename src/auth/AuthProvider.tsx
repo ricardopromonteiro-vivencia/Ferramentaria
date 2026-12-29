@@ -52,16 +52,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw new Error(traduzirErro(error))
   }, [])
 
-  const registar = useCallback(async (nome: string, email: string, palavraPasse: string) => {
-    const { data, error } = await supabase.auth.signUp({
-      email: email.trim(),
-      password: palavraPasse,
-      options: { data: { nome: nome.trim() }, emailRedirectTo: urlApp('/') },
-    })
-    if (error) throw new Error(traduzirErro(error))
-    return { confirmacaoPendente: !data.session }
-  }, [])
-
   const sair = useCallback(async () => {
     // Este dispositivo deixa de receber os avisos desta conta (o próximo a entrar não vê os de quem saiu)
     try {
@@ -99,7 +89,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       erroPerfil: perfilQuery.error ? traduzirErro(perfilQuery.error) : null,
       emRecuperacao,
       entrar,
-      registar,
       sair,
       pedirRecuperacao,
       definirPalavraPasse,
@@ -114,7 +103,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sessao,
       emRecuperacao,
       entrar,
-      registar,
       sair,
       pedirRecuperacao,
       definirPalavraPasse,

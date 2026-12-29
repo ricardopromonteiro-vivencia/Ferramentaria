@@ -11,7 +11,7 @@ import {
   ROTULOS_TIPO_ALERTA,
 } from './modelo'
 
-const TIPOS: TipoAlerta[] = ['inspecao', 'licenca', 'manutencao']
+const TIPOS: TipoAlerta[] = ['inspecao', 'licenca', 'manutencao', 'calibracao']
 
 type DialogoAlertaProps = {
   ferramenta: { id: string; nome: string }

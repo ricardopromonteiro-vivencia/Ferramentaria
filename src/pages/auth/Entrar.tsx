@@ -39,10 +39,7 @@ export function Entrar() {
       descricao="Aceda com o seu email e palavra-passe."
       rodape={
         <>
-          Ainda não tem conta?{' '}
-          <Link to="/registar" className="font-semibold text-white underline underline-offset-4">
-            Criar conta
-          </Link>
+          Ainda não tem conta? Peça ao administrador para a criar.
         </>
       }
     >

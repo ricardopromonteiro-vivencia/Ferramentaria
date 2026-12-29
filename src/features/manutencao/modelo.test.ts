@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { AlertaConfig } from '../../lib/database.types'
 import {
+  ALERTA_DO_EVENTO,
+  ROTULOS_TIPO_ALERTA,
   contarNiveis,
   datasDeAviso,
   descreverPrazo,
@@ -125,5 +127,12 @@ describe('vencimentos', () => {
       a_vencer: 1,
       em_dia: 1,
     })
+  })
+})
+
+describe('alerta de calibração', () => {
+  it('tem rótulo próprio e é atualizado pelos registos de calibração', () => {
+    expect(ROTULOS_TIPO_ALERTA.calibracao).toBe('Calibração')
+    expect(ALERTA_DO_EVENTO.calibracao).toBe('calibracao')
   })
 })

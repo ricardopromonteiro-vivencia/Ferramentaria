@@ -34,7 +34,7 @@ export const SECCOES_AJUDA: SeccaoAjuda[] = [
           'Utilizador: consulta as ferramentas, levanta-as, devolve-as e faz reservas.',
           'Responsável: tudo o que o utilizador faz, mais a gestão das ferramentas, a manutenção, a auditoria, o dashboard e as exportações.',
           'Administrador: tudo o que o responsável faz, mais a gestão de contas e papéis.',
-          'Quem cria uma conta entra sempre como utilizador. O administrador altera o papel quando for preciso.',
+          'As contas são criadas pelo administrador e entram sempre como utilizador. O administrador altera o papel quando for preciso.',
         ],
       },
       {
@@ -98,6 +98,7 @@ export const SECCOES_AJUDA: SeccaoAjuda[] = [
           'Abra a ferramenta, ou leia o código dela.',
           'Toque em "Levantar".',
           'Indique quando prevê devolvê-la, ou escolha "indeterminada" se não sabe.',
+          'Escolha o estado em que o equipamento se encontra (obrigatório). Se for diferente do último registado, o estado da ferramenta é atualizado e fica no histórico.',
           'Confirme. A ferramenta passa a estar na sua posse.',
         ],
         texto: ['Uma ferramenta indisponível (em reparação, abatida, perdida ou incompleta) não pode ser levantada.'],
@@ -131,7 +132,7 @@ export const SECCOES_AJUDA: SeccaoAjuda[] = [
         titulo: 'Atribuir ou transferir para outra pessoa',
         papeis: GESTAO,
         texto: [
-          'Numa ferramenta disponível, "Atribuir a utilizador" entrega-a a quem indicar. Numa ferramenta em uso, "Transferir" muda a posse para outra pessoa. Também pode devolver ferramentas em nome de quem as tem.',
+          'Numa ferramenta disponível, "Atribuir a utilizador" entrega-a a quem indicar. Numa ferramenta em uso, "Transferir" muda a posse para outra pessoa. Em ambos os casos tem de indicar o estado em que o equipamento se encontra. Também pode devolver ferramentas em nome de quem as tem.',
         ],
       },
       {
@@ -283,6 +284,7 @@ export const SECCOES_AJUDA: SeccaoAjuda[] = [
         papeis: ADMIN,
         rota: '/utilizadores',
         texto: [
+          'Para criar uma conta, toque em "Criar utilizador", indique o nome e o email e toque em "Criar". Depois toque em "Enviar email": abre o seu programa de email com a mensagem de boas-vindas e a palavra-passe gerada pela aplicação. A palavra-passe só aparece nesse momento. O utilizador pode alterá-la em "O meu perfil".',
           'Veja todas as contas, altere o papel (utilizador, responsável ou administrador) e desative contas de quem já não deve ter acesso.',
           'Uma conta desativada deixa de poder entrar, mas o histórico dela mantém-se.',
           'Não pode alterar o papel nem desativar a sua própria conta, e tem de existir sempre pelo menos um administrador ativo.',

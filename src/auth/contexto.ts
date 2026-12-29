@@ -2,11 +2,6 @@ import { createContext, useContext } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import type { Perfil } from '../lib/database.types'
 
-export type ResultadoRegisto = {
-  /** true quando o Supabase exige confirmação do email antes de entrar. */
-  confirmacaoPendente: boolean
-}
-
 export type EstadoAuth = {
   aCarregar: boolean
   sessao: Session | null
@@ -15,7 +10,6 @@ export type EstadoAuth = {
   /** true depois de abrir a ligação de recuperação de palavra-passe. */
   emRecuperacao: boolean
   entrar: (email: string, palavraPasse: string) => Promise<void>
-  registar: (nome: string, email: string, palavraPasse: string) => Promise<ResultadoRegisto>
   sair: () => Promise<void>
   pedirRecuperacao: (email: string) => Promise<void>
   definirPalavraPasse: (palavraPasse: string) => Promise<void>

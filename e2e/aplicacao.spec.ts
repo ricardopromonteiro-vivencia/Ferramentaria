@@ -13,6 +13,12 @@ test.describe('Sem sessão', () => {
     await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible()
   })
 
+  test('já não existe registo público: /registar volta ao login', async ({ page }) => {
+    await page.goto('/registar')
+    await expect(page).toHaveURL(/\/entrar$/)
+    await expect(page.getByRole('link', { name: /criar conta/i })).toHaveCount(0)
+  })
+
   test('valida os campos antes de enviar', async ({ page }) => {
     await page.goto('/entrar')
     await page.getByRole('button', { name: 'Entrar' }).click()
@@ -28,8 +34,8 @@ test.describe('Sem sessão', () => {
     await expect(page.getByRole('alert')).toHaveText('Email ou palavra-passe incorretos.')
   })
 
-  test('o olho mostra e esconde a palavra-passe, no login e no registo', async ({ page }) => {
-    for (const rota of ['/entrar', '/registar']) {
+  test('o olho mostra e esconde a palavra-passe no login', async ({ page }) => {
+    for (const rota of ['/entrar']) {
       await page.goto(rota)
       const campo = page.getByLabel('Palavra-passe', { exact: true })
       await campo.fill('segredo123')

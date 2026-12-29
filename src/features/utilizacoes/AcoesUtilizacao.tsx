@@ -99,6 +99,7 @@ export function AcoesUtilizacao({ ferramenta: f, aberta, perfil, aoMensagem }: A
         <DialogoUtilizacao
           tipo={acao}
           ferramenta={{ id: f.id, nome: f.nome }}
+          estadoAtual={f.estado_conservacao}
           posseId={f.utilizador_em_posse}
           posseNome={f.posse?.nome}
           utilizadores={utilizadores}

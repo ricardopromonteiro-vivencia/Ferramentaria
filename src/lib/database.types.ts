@@ -14,7 +14,7 @@ export type AcaoAuditoria = 'inserir' | 'alterar' | 'remover'
 export type TipoAnexo = 'foto' | 'certificado' | 'manual' | 'outro'
 export type TipoEventoEstado = 'disponibilidade' | 'conservacao'
 export type TipoEventoManutencao = 'renovacao' | 'reparacao' | 'inspecao' | 'licenca' | 'calibracao'
-export type TipoAlerta = 'inspecao' | 'licenca' | 'manutencao'
+export type TipoAlerta = 'inspecao' | 'licenca' | 'manutencao' | 'calibracao'
 export type TipoNotificacao = 'vencimento' | 'atraso' | 'conflito_reserva' | 'transferencia' | 'teste'
 
 export type Json = string | number | boolean | null | { [k: string]: Json | undefined } | Json[]
@@ -406,6 +406,7 @@ export type Database = {
           p_indeterminada?: boolean
           p_notas?: string | null
           p_posse_esperada?: string | null
+          p_estado_conservacao?: EstadoConservacao | null
         }
         Returns: string
       }
@@ -417,6 +418,7 @@ export type Database = {
           p_indeterminada?: boolean
           p_notas?: string | null
           p_posse_esperada?: string | null
+          p_estado_conservacao?: EstadoConservacao | null
         }
         Returns: string
       }

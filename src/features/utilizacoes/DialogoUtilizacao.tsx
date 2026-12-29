@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Aviso, Dialogo, Input, Select, Textarea } from '../../components/ui'
-import type { Perfil } from '../../lib/database.types'
+import type { EstadoConservacao, Perfil } from '../../lib/database.types'
+import { ROTULOS_CONSERVACAO } from '../ferramentas/modelo'
+import { ESTADOS_CONSERVACAO } from '../estado/modelo'
 import { useAtribuir, useDevolver, useLevantar } from './api'
 import {
   entregaParaRpc,
@@ -15,6 +17,8 @@ export type TipoAcao = 'levantar' | 'atribuir' | 'transferir' | 'devolver'
 type DialogoUtilizacaoProps = {
   tipo: TipoAcao
   ferramenta: { id: string; nome: string }
+  /** Estado de conservação registado, mostrado como referência. */
+  estadoAtual?: EstadoConservacao
   /** Quem tem a ferramenta neste momento (para não a transferir para a mesma pessoa). */
   posseId?: string | null
   /** Nome de quem tem a ferramenta neste momento. */
@@ -46,6 +50,7 @@ const CONFIRMAR: Record<TipoAcao, string> = {
 export function DialogoUtilizacao({
   tipo,
   ferramenta,
+  estadoAtual,
   posseId,
   posseNome,
   utilizadores = [],
@@ -62,6 +67,8 @@ export function DialogoUtilizacao({
   const [utilizadorId, setUtilizadorId] = useState('')
   const [notas, setNotas] = useState('')
   const [erroEntrega, setErroEntrega] = useState<string>()
+  const [estado, setEstado] = useState<EstadoConservacao | ''>('')
+  const [erroEstado, setErroEstado] = useState<string>()
   const [erroUtilizador, setErroUtilizador] = useState<string>()
   const [erroGeral, setErroGeral] = useState<string>()
 
@@ -86,14 +93,16 @@ export function DialogoUtilizacao({
 
     const eEntrega = validarEntrega(modo, valor, new Date())
     const eUtilizador = precisaUtilizador && !utilizadorId ? 'Escolha o utilizador.' : undefined
+    const eEstado = !estado ? 'Indique o estado em que o equipamento se encontra.' : undefined
     setErroEntrega(eEntrega)
     setErroUtilizador(eUtilizador)
-    if (eEntrega || eUtilizador) return
+    setErroEstado(eEstado)
+    if (eEntrega || eUtilizador || eEstado || !estado) return
 
     const entrega = entregaParaRpc(modo, valor)
     if (tipo === 'levantar') {
       levantar.mutate(
-        { ferramentaId: ferramenta.id, entrega, notas, posseEsperada: posseId ?? null },
+        { ferramentaId: ferramenta.id, entrega, notas, posseEsperada: posseId ?? null, estadoConservacao: estado },
         {
           onSuccess: () =>
             aoConcluir(
@@ -107,7 +116,7 @@ export function DialogoUtilizacao({
     } else {
       const nome = candidatos.find((u) => u.id === utilizadorId)?.nome ?? 'utilizador'
       atribuir.mutate(
-        { ferramentaId: ferramenta.id, utilizadorId, entrega, notas, posseEsperada: posseId ?? null },
+        { ferramentaId: ferramenta.id, utilizadorId, entrega, notas, posseEsperada: posseId ?? null, estadoConservacao: estado },
         {
           onSuccess: () => aoConcluir(`${ferramenta.nome} atribuída a ${nome}.`),
           onError: (e) => setErroGeral(e.message),
@@ -170,6 +179,27 @@ export function DialogoUtilizacao({
               />
             )}
           </>
+        )}
+
+        {precisaEntrega && (
+          <Select
+            rotulo="Estado do equipamento"
+            obrigatorio
+            value={estado}
+            onChange={(e) => {
+              setEstado(e.target.value as EstadoConservacao | '')
+              setErroEstado(undefined)
+            }}
+            erro={erroEstado}
+            ajuda={estadoAtual ? `Último estado registado: ${ROTULOS_CONSERVACAO[estadoAtual]}.` : undefined}
+          >
+            <option value="">Escolher...</option>
+            {ESTADOS_CONSERVACAO.map((e) => (
+              <option key={e} value={e}>
+                {ROTULOS_CONSERVACAO[e]}
+              </option>
+            ))}
+          </Select>
         )}
 
         <Textarea

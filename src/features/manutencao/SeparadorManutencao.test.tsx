@@ -123,7 +123,7 @@ describe('SeparadorManutencao', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Adicionar alerta' }))
     const dialogo = screen.getByRole('dialog', { name: 'Novo alerta' })
     const tipos = within(within(dialogo).getByLabelText('Tipo')).getAllByRole('option').map((o) => o.textContent)
-    expect(tipos).toEqual(['Manutenção'])
+    expect(tipos).toEqual(['Manutenção', 'Calibração'])
 
     fireEvent.change(within(dialogo).getByLabelText(/^Data de vencimento/), { target: { value: '2027-03-31' } })
     const dias = within(dialogo).getByLabelText(/^Avisar com antecedência/)

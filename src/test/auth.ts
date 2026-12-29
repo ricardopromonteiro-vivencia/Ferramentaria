@@ -26,7 +26,6 @@ export function authTeste(parcial: Partial<EstadoAuth> = {}): EstadoAuth {
     erroPerfil: null,
     emRecuperacao: false,
     entrar: vi.fn().mockResolvedValue(undefined),
-    registar: vi.fn().mockResolvedValue({ confirmacaoPendente: true }),
     sair: vi.fn().mockResolvedValue(undefined),
     pedirRecuperacao: vi.fn().mockResolvedValue(undefined),
     definirPalavraPasse: vi.fn().mockResolvedValue(undefined),

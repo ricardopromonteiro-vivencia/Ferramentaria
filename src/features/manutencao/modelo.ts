@@ -23,6 +23,7 @@ export const ROTULOS_TIPO_ALERTA: Record<TipoAlerta, string> = {
   inspecao: 'Inspeção',
   licenca: 'Licença',
   manutencao: 'Manutenção',
+  calibracao: 'Calibração',
 }
 
 export const ROTULOS_TIPO_EVENTO: Record<TipoEventoManutencao, string> = {
@@ -39,7 +40,7 @@ export const ALERTA_DO_EVENTO: Record<TipoEventoManutencao, TipoAlerta> = {
   licenca: 'licenca',
   renovacao: 'manutencao',
   reparacao: 'manutencao',
-  calibracao: 'manutencao',
+  calibracao: 'calibracao',
 }
 
 export const DIAS_AVISO_POR_DEFEITO = [30, 15, 7]

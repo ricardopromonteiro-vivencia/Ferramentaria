@@ -10,7 +10,6 @@ import { supabaseConfigurado } from './lib/supabase'
 import { Entrar } from './pages/auth/Entrar'
 import { NovaPalavraPasse } from './pages/auth/NovaPalavraPasse'
 import { RecuperarPalavraPasse } from './pages/auth/RecuperarPalavraPasse'
-import { Registar } from './pages/auth/Registar'
 import { Inicio } from './pages/Inicio'
 import { NaoEncontrado } from './pages/NaoEncontrado'
 import { Ajuda } from './pages/Ajuda'
@@ -66,8 +65,7 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/entrar" element={<SoSemSessao><Entrar /></SoSemSessao>} />
-            <Route path="/registar" element={<SoSemSessao><Registar /></SoSemSessao>} />
-            <Route
+                <Route
               path="/recuperar-palavra-passe"
               element={<SoSemSessao><RecuperarPalavraPasse /></SoSemSessao>}
             />

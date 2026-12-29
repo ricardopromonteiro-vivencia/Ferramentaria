@@ -16,6 +16,7 @@ import {
   type Coluna,
 } from '../components/ui'
 import { useAtualizarUtilizador, useUtilizadores } from '../features/utilizadores/api'
+import { DialogoCriarUtilizador } from '../features/utilizadores/DialogoCriarUtilizador'
 import {
   contarUtilizadores,
   FILTRO_INICIAL,
@@ -43,6 +44,7 @@ export function Utilizadores() {
   const atualizar = useAtualizarUtilizador()
   const [filtro, setFiltro] = useState<FiltroUtilizadores>(FILTRO_INICIAL)
   const [pendente, setPendente] = useState<AcaoPendente | null>(null)
+  const [aCriar, setACriar] = useState(false)
   const [mensagem, setMensagem] = useState<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null)
 
   const filtrados = useMemo(() => filtrarUtilizadores(lista, filtro), [lista, filtro])
@@ -141,7 +143,8 @@ export function Utilizadores() {
     <>
       <PageHeader
         titulo="Utilizadores"
-        descricao="Todas as contas novas entram como utilizador. Aqui pode promover a responsável ou administrador e desativar contas."
+        descricao="Só o administrador cria contas, aqui. Todas as contas novas entram como utilizador e pode promovê-las a responsável ou administrador, ou desativá-las."
+        acoes={<Button onClick={() => setACriar(true)}>Criar utilizador</Button>}
       />
 
       {mensagem && (
@@ -214,6 +217,7 @@ export function Utilizadores() {
         )}
       </Card>
 
+      {aCriar && <DialogoCriarUtilizador remetente={eu?.nome} aoFechar={() => setACriar(false)} />}
       <Dialogo
         aberto={pendente !== null}
         titulo={pendente?.tipo === 'papel' ? 'Alterar papel' : pendente?.ativo ? 'Reativar conta' : 'Desativar conta'}

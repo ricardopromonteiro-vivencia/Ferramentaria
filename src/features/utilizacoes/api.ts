@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ErroApp } from '../../lib/erros'
 import { supabase } from '../../lib/supabase'
+import type { EstadoConservacao } from '../../lib/database.types'
 import { CHAVES } from '../ferramentas/api'
 import type { UtilizacaoComFerramenta, UtilizacaoDetalhada } from './modelo'
 
@@ -64,18 +65,22 @@ export function useLevantar() {
       entrega,
       notas,
       posseEsperada,
+      estadoConservacao,
     }: {
       ferramentaId: string
       entrega: Entrega
       notas: string
       /** Quem a aplicação mostrou como detentor (null se estava disponível). */
       posseEsperada: string | null
+      /** Estado em que o equipamento se encontra ao ser levantado. */
+      estadoConservacao: EstadoConservacao
     }) => {
       const { error } = await supabase.rpc('levantar_ferramenta', {
         p_ferramenta: ferramentaId,
         ...entrega,
         p_notas: notas.trim() || null,
         p_posse_esperada: posseEsperada,
+        p_estado_conservacao: estadoConservacao,
       })
       if (error) throw new ErroApp(error)
     },
@@ -92,12 +97,15 @@ export function useAtribuir() {
       entrega,
       notas,
       posseEsperada,
+      estadoConservacao,
     }: {
       ferramentaId: string
       utilizadorId: string
       entrega: Entrega
       notas: string
       posseEsperada: string | null
+      /** Estado em que o equipamento se encontra ao ser entregue. */
+      estadoConservacao: EstadoConservacao
     }) => {
       const { error } = await supabase.rpc('atribuir_ferramenta', {
         p_ferramenta: ferramentaId,
@@ -105,6 +113,7 @@ export function useAtribuir() {
         ...entrega,
         p_notas: notas.trim() || null,
         p_posse_esperada: posseEsperada,
+        p_estado_conservacao: estadoConservacao,
       })
       if (error) throw new ErroApp(error)
     },

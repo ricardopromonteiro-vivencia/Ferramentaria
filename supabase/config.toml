@@ -5,3 +5,7 @@ project_id = "ferramentaria"
 # Chamada pelo pg_cron com um segredo próprio (x-cron-secret), e não com o token de um utilizador
 [functions.enviar-push]
 verify_jwt = false
+
+# Só administradores a chamam, com a sessão deles: a plataforma valida o token e a função confirma o papel
+[functions.criar-utilizador]
+verify_jwt = true

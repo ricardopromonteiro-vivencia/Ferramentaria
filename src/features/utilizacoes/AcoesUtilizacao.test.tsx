@@ -93,6 +93,7 @@ describe('AcoesUtilizacao', () => {
     await userEvent.selectOptions(within(dialogo).getByLabelText('Devolução'), 'indeterminada')
     expect(within(dialogo).queryByLabelText('Data e hora previstas')).not.toBeInTheDocument()
     await userEvent.type(within(dialogo).getByLabelText('Notas'), 'Obra do cais')
+    await userEvent.selectOptions(within(dialogo).getByLabelText(/Estado do equipamento/), 'bom')
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Levantar' }))
     expect(levantar).toHaveBeenCalledWith(
       {
@@ -100,11 +101,55 @@ describe('AcoesUtilizacao', () => {
         entrega: { p_devolucao_prevista: null, p_indeterminada: true },
         notas: 'Obra do cais',
         posseEsperada: null,
+        estadoConservacao: 'bom',
       },
       expect.any(Object),
     )
     expect(aoMensagem).toHaveBeenCalledWith({ tipo: 'sucesso', texto: expect.stringContaining('Berbequim levantada') })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('levantar exige o estado do equipamento e mostra o último registado', async () => {
+    montar(ferramentaTeste({ estado_conservacao: 'razoavel' }), 'utilizador')
+    await userEvent.click(screen.getByRole('button', { name: 'Levantar' }))
+    const dialogo = screen.getByRole('dialog', { name: 'Levantar ferramenta' })
+    expect(dialogo).toHaveTextContent('Último estado registado: Razoável.')
+    const opcoes = within(within(dialogo).getByLabelText(/Estado do equipamento/)).getAllByRole('option')
+    expect(opcoes.map((o) => o.textContent)).toEqual(['Escolher...', 'Novo', 'Bom', 'Razoável', 'Mau'])
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Levantar' }))
+    expect(within(dialogo).getByText('Indique o estado em que o equipamento se encontra.')).toBeInTheDocument()
+    expect(levantar).not.toHaveBeenCalled()
+  })
+
+  it('atribuir exige o estado do equipamento', async () => {
+    montar(ferramentaTeste({ estado_conservacao: 'novo' }), 'responsavel')
+    await userEvent.click(screen.getByRole('button', { name: 'Atribuir a utilizador' }))
+    const dialogo = screen.getByRole('dialog', { name: 'Atribuir a utilizador' })
+    expect(dialogo).toHaveTextContent('Último estado registado: Novo.')
+    await userEvent.selectOptions(within(dialogo).getByLabelText(/^Utilizador/), 'u2')
+    await userEvent.selectOptions(within(dialogo).getByLabelText('Devolução'), 'indeterminada')
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Atribuir' }))
+    expect(within(dialogo).getByText('Indique o estado em que o equipamento se encontra.')).toBeInTheDocument()
+    expect(atribuir).not.toHaveBeenCalled()
+  })
+
+  it('transferir exige o estado do equipamento e envia-o', async () => {
+    montar(emUso({ id: 'f1' }), 'responsavel', 'u1', aberta())
+    atribuir.mockImplementation((_v, opcoes) => opcoes.onSuccess())
+    await userEvent.click(screen.getByRole('button', { name: 'Transferir' }))
+    const dialogo = screen.getByRole('dialog', { name: 'Transferir para outro utilizador' })
+    await userEvent.selectOptions(within(dialogo).getByLabelText(/^Utilizador/), 'u1')
+    await userEvent.selectOptions(within(dialogo).getByLabelText('Devolução'), 'indeterminada')
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Transferir' }))
+    expect(within(dialogo).getByText('Indique o estado em que o equipamento se encontra.')).toBeInTheDocument()
+    expect(atribuir).not.toHaveBeenCalled()
+
+    await userEvent.selectOptions(within(dialogo).getByLabelText(/Estado do equipamento/), 'mau')
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Transferir' }))
+    expect(atribuir).toHaveBeenCalledWith(
+      expect.objectContaining({ ferramentaId: 'f1', utilizadorId: 'u1', posseEsperada: 'u2', estadoConservacao: 'mau' }),
+      expect.any(Object),
+    )
   })
 
   it('recusa uma data prevista no passado', async () => {
@@ -123,6 +168,7 @@ describe('AcoesUtilizacao', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Levantar' }))
     const dialogo = screen.getByRole('dialog')
     await userEvent.selectOptions(within(dialogo).getByLabelText('Devolução'), 'indeterminada')
+    await userEvent.selectOptions(within(dialogo).getByLabelText(/Estado do equipamento/), 'bom')
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Levantar' }))
     expect(within(dialogo).getByRole('alert')).toHaveTextContent('já está na posse de Rui Sá')
   })
@@ -150,6 +196,7 @@ describe('AcoesUtilizacao', () => {
     expect(dialogo).toHaveTextContent('está na posse de Rui Sá')
     expect(dialogo).toHaveTextContent('Não precisa de passar pela ferramentaria')
     await userEvent.selectOptions(within(dialogo).getByLabelText('Devolução'), 'indeterminada')
+    await userEvent.selectOptions(within(dialogo).getByLabelText(/Estado do equipamento/), 'bom')
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Levantar' }))
     expect(levantar).toHaveBeenCalledWith(
       {
@@ -157,6 +204,7 @@ describe('AcoesUtilizacao', () => {
         entrega: { p_devolucao_prevista: null, p_indeterminada: true },
         notas: '',
         posseEsperada: 'u2',
+        estadoConservacao: 'bom',
       },
       expect.any(Object),
     )
@@ -174,6 +222,7 @@ describe('AcoesUtilizacao', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Levantar' }))
     const dialogo = screen.getByRole('dialog')
     await userEvent.selectOptions(within(dialogo).getByLabelText('Devolução'), 'indeterminada')
+    await userEvent.selectOptions(within(dialogo).getByLabelText(/Estado do equipamento/), 'bom')
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Levantar' }))
     expect(within(dialogo).getByRole('alert')).toHaveTextContent('mudou de mãos')
   })
@@ -213,6 +262,7 @@ describe('AcoesUtilizacao', () => {
 
     await userEvent.selectOptions(within(dialogo).getByLabelText(/^Utilizador/), 'u2')
     await userEvent.selectOptions(within(dialogo).getByLabelText('Devolução'), 'indeterminada')
+    await userEvent.selectOptions(within(dialogo).getByLabelText(/Estado do equipamento/), 'bom')
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Atribuir' }))
     expect(atribuir).toHaveBeenCalledWith(
       {
@@ -221,6 +271,7 @@ describe('AcoesUtilizacao', () => {
         entrega: { p_devolucao_prevista: null, p_indeterminada: true },
         notas: '',
         posseEsperada: null,
+        estadoConservacao: 'bom',
       },
       expect.any(Object),
     )

@@ -7,7 +7,9 @@ Lista pela ordem em que as coisas devem ser feitas. Os detalhes de cada passo es
 1. Criar o projeto e copiar o URL e a chave pública (anon) em Project Settings > API.
 2. No SQL Editor, executar por ordem todos os ficheiros de `supabase/migrations/` (de `20261215000001` a `20261215000013`). Depois de cada migração, executar o teste com o mesmo número em `supabase/tests/`. Detalhes em [configuracao-supabase.md](configuracao-supabase.md).
 3. Em Authentication, definir o URL do site (Site URL) com o endereço do Netlify e acrescentar esse endereço a Redirect URLs. Sem isto, os emails de confirmação e de recuperação da palavra-passe apontam para o sítio errado.
-4. Notificações push: ativar `pg_cron` e `pg_net`, gerar as chaves VAPID, publicar a Edge Function e agendar o envio. Ver [notificacoes.md](notificacoes.md).
+4. Em Authentication > Sign In / Providers, desligar **Allow new users to sign up**. A aplicação já não tem registo público, mas sem isto qualquer pessoa com a chave pública ainda consegue criar contas diretamente na API. O administrador continua a criar contas porque a função usa a chave de serviço.
+5. Publicar a função que cria utilizadores (ver [configuracao-supabase.md](configuracao-supabase.md), secção 3p): `npx supabase functions deploy criar-utilizador`.
+6. Notificações push: ativar `pg_cron` e `pg_net`, gerar as chaves VAPID, publicar a Edge Function e agendar o envio. Ver [notificacoes.md](notificacoes.md).
 
 ## 2. Netlify
 
@@ -26,11 +28,11 @@ Depois de alterar variáveis, é preciso um novo deploy para terem efeito.
 
 ## 3. Primeiro administrador
 
-1. Registar-se na aplicação com o email do administrador e confirmar o email.
+1. No Supabase, em Authentication > Users > Add user > Create new user, criar a conta do administrador (email e palavra-passe, com Auto Confirm User ligado).
 2. Editar o email em `supabase/scripts/criar_primeiro_administrador.sql` e executá-lo no SQL Editor.
 3. Terminar a sessão e entrar de novo.
 
-Daí em diante, o administrador promove os restantes utilizadores em "Utilizadores". Quem se regista entra sempre como utilizador.
+Daí em diante, o administrador promove os restantes utilizadores em "Utilizadores". As contas novas são criadas pelo administrador e entram sempre como utilizador.
 
 ## 4. Etiquetas
 
@@ -55,7 +57,7 @@ Não está implementado. O Supabase suporta-o como fornecedor "Azure" em Authent
 3. Ativar o fornecedor Azure no Supabase com esses dados, usando o URL do inquilino da Cimertex para só permitir contas da empresa.
 4. Acrescentar um botão "Entrar com Microsoft" em `src/pages/auth/Entrar.tsx` que chame `supabase.auth.signInWithOAuth({ provider: 'azure', options: { scopes: 'email' } })`.
 
-O perfil é criado automaticamente no primeiro acesso, como utilizador, tal como no registo normal. Quem já tem conta por email deve entrar com o mesmo email para as contas ficarem associadas; convém validar isto antes de ativar.
+O perfil é criado automaticamente no primeiro acesso, como utilizador, tal como nas contas criadas pelo administrador. Com o registo desligado no Supabase, o início de sessão Microsoft só funciona para quem já tem conta, por isso há que decidir isto antes de ativar. Quem já tem conta por email deve entrar com o mesmo email para as contas ficarem associadas; convém validar isto antes de ativar.
 
 ## Aplicação nativa (futura)
 

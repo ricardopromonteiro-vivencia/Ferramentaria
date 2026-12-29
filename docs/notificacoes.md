@@ -9,7 +9,7 @@ Há dois canais, e o segundo é opcional:
 
 | Aviso | Para quem | Quando |
 | --- | --- | --- |
-| Vencimento (inspeção, licença, manutenção) | Administradores e responsáveis | No primeiro aviso configurado em que a data já entrou (por defeito, 30, 15 e 7 dias antes), no dia do vencimento, e uma vez quando vence |
+| Vencimento (inspeção, licença, manutenção, calibração) | Administradores e responsáveis | No primeiro aviso configurado em que a data já entrou (por defeito, 30, 15 e 7 dias antes), no dia do vencimento, e uma vez quando vence |
 | Devolução em atraso | O utilizador, todos os dias até devolver. Administradores e responsáveis, uma vez | Quando a data prevista de devolução passa. Entregas indeterminadas nunca estão em atraso |
 | Reserva em conflito | Quem tem a ferramenta, e administradores e responsáveis, uma vez | Quando uma reserva começa e a ferramenta ainda está na posse de outra pessoa |
 | Ferramenta transferida | Quem a tinha | Logo que outra pessoa a levanta |
