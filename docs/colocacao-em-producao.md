@@ -5,7 +5,7 @@ Lista pela ordem em que as coisas devem ser feitas. Os detalhes de cada passo es
 ## 1. Supabase
 
 1. Criar o projeto e copiar o URL e a chave pública (anon) em Project Settings > API.
-2. No SQL Editor, executar por ordem todos os ficheiros de `supabase/migrations/` (de `20261215000001` a `20261215000013`). Depois de cada migração, executar o teste com o mesmo número em `supabase/tests/`. Detalhes em [configuracao-supabase.md](configuracao-supabase.md).
+2. No SQL Editor, executar por ordem todos os ficheiros de `supabase/migrations/` (de `20261215000001` a `20261215000017`). Depois de cada migração, executar o teste com o mesmo número em `supabase/tests/`. Detalhes em [configuracao-supabase.md](configuracao-supabase.md).
 3. Em Authentication, definir o URL do site (Site URL) com o endereço do Netlify e acrescentar esse endereço a Redirect URLs. Sem isto, os emails de confirmação e de recuperação da palavra-passe apontam para o sítio errado.
 4. Em Authentication > Sign In / Providers, desligar **Allow new users to sign up**. A aplicação já não tem registo público, mas sem isto qualquer pessoa com a chave pública ainda consegue criar contas diretamente na API. O administrador continua a criar contas porque a função usa a chave de serviço.
 5. Publicar a função que cria utilizadores (ver [configuracao-supabase.md](configuracao-supabase.md), secção 3p): `npx supabase functions deploy criar-utilizador`.
@@ -71,3 +71,7 @@ O Supabase e as funções SQL já servem qualquer cliente. Uma aplicação nativ
 | `npm run lint` | Lint |
 | `npm run e2e` | Testes de ponta a ponta no navegador, com um Supabase simulado (precisa do Chrome ou do Edge; `E2E_CANAL=msedge` para usar o Edge) |
 | Testes SQL | Ficheiros em `supabase/tests/`, executados no SQL Editor |
+
+## 6. Segurança
+
+Percorrer a lista de [seguranca.md](seguranca.md), na secção "O que só se configura no painel do Supabase", e executar `supabase/tests/0017_seguranca.sql`.

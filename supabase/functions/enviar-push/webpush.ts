@@ -164,6 +164,30 @@ export async function cabecalhoVapid(endpoint: string, vapid: ChavesVapid, agora
 export type Subscricao = { endpoint: string; p256dh: string; auth: string }
 
 /**
+ * Só se contacta serviços de push conhecidos (Chrome, Edge e Android; Firefox; Safari; Windows).
+ * O endereço vem do dispositivo de um utilizador: sem esta lista, a função faria pedidos a qualquer
+ * servidor que um utilizador indicasse (SSRF). Igual à regra da base de dados.
+ */
+export function endpointPermitido(endpoint: string): boolean {
+  let url: URL
+  try {
+    url = new URL(endpoint)
+  } catch {
+    return false
+  }
+  if (url.protocol !== 'https:' || url.username || url.password) return false
+  if (url.port && url.port !== '443') return false
+  const host = url.hostname
+  return (
+    host === 'fcm.googleapis.com' ||
+    host.endsWith('.push.services.mozilla.com') ||
+    host.endsWith('.notify.windows.com') ||
+    host === 'push.apple.com' ||
+    host.endsWith('.push.apple.com')
+  )
+}
+
+/**
  * enviado: o serviço de push aceitou.
  * expirada: o dispositivo já não existe (404, 410) ou as chaves guardadas são inválidas: apagar.
  * erro: falha que pode passar (rede, 429, 5xx) ou de configuração (401, 403): tentar mais tarde.
@@ -182,6 +206,11 @@ export async function enviarPush(
   vapid: ChavesVapid,
   opcoes: OpcoesEnvio = {},
 ): Promise<ResultadoEnvio> {
+  if (!endpointPermitido(subscricao.endpoint)) {
+    // Nunca vai ser contactado: apagar o dispositivo
+    console.error('Dispositivo recusado: o endereço não é de um serviço de push conhecido.')
+    return 'expirada'
+  }
   let corpo: Uint8Array
   try {
     corpo = await cifrarPayload(codificador.encode(payload), subscricao)

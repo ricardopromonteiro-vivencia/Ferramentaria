@@ -139,7 +139,7 @@ export type Database = {
           caminho: string
           caminho_miniatura: string | null
           mime: string
-          tamanho_bytes: number
+          tamanho_bytes: number | null
           largura: number | null
           altura: number | null
           carregado_por: string | null
@@ -154,7 +154,7 @@ export type Database = {
           caminho: string
           caminho_miniatura?: string | null
           mime: string
-          tamanho_bytes: number
+          tamanho_bytes?: number | null
           largura?: number | null
           altura?: number | null
         }

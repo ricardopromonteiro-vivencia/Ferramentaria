@@ -6,6 +6,7 @@ import { SeparadorAnexos } from './SeparadorAnexos'
 
 const carregarFoto = vi.fn()
 const remover = vi.fn()
+const carregarLink = vi.fn()
 
 function anexo(parcial: Partial<Anexo>): Anexo {
   return {
@@ -52,6 +53,7 @@ vi.mock('./api', () => ({
   }),
   useCarregarFoto: () => ({ mutateAsync: carregarFoto, isPending: false }),
   useCarregarDocumento: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useCarregarLink: () => ({ mutateAsync: carregarLink, isPending: false }),
   useRemoverAnexo: () => ({ mutate: remover, isPending: false }),
   useDefinirFotoPrincipal: () => ({ mutate: vi.fn(), isPending: false }),
 }))
@@ -107,4 +109,28 @@ describe('SeparadorAnexos', () => {
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Remover' }))
     expect(remover).toHaveBeenCalledWith(anexos[0], expect.any(Object))
   })
-})
+
+  it('adiciona uma fotografia por link', async () => {
+    carregarLink.mockResolvedValue({ id: 'n1', nome: 'x.jpg' })
+    montar(true)
+    await userEvent.click(screen.getByRole('button', { name: 'Adicionar por link' }))
+    const dialogo = screen.getByRole('dialog', { name: 'Adicionar fotografia por link' })
+    await userEvent.type(within(dialogo).getByLabelText('Link da imagem'), 'javascript:alert(1)')
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Adicionar' }))
+    expect(within(dialogo).getByText(/http:\/\/ ou https:\/\//)).toBeInTheDocument()
+    expect(carregarLink).not.toHaveBeenCalled()
+
+    await userEvent.clear(within(dialogo).getByLabelText('Link da imagem'))
+    await userEvent.type(within(dialogo).getByLabelText('Link da imagem'), 'https://exemplo.pt/x.jpg')
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Adicionar' }))
+    expect(carregarLink).toHaveBeenCalledWith({ endereco: 'https://exemplo.pt/x.jpg', tipo: 'foto' })
+  })
+
+  it('adiciona um documento por link', async () => {
+    carregarLink.mockResolvedValue({ id: 'n2', nome: 'c.pdf' })
+    montar(true)
+    await userEvent.selectOptions(screen.getByLabelText('Origem'), 'link')
+    await userEvent.type(screen.getByLabelText('Link do documento'), 'https://exemplo.pt/c.pdf')
+    await userEvent.click(screen.getByRole('button', { name: 'Adicionar link' }))
+    expect(carregarLink).toHaveBeenCalledWith({ endereco: 'https://exemplo.pt/c.pdf', tipo: 'certificado', descricao: '' })
+  })})

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { AuthLayout, EcraMensagem } from '../../auth/AuthLayout'
 import { useAuth } from '../../auth/contexto'
 import { Button, classesBotao, Input } from '../../components/ui'
-import { MIN_PALAVRA_PASSE, validarConfirmacao, validarPalavraPasse } from '../../lib/validacao'
+import { REGRAS_PALAVRA_PASSE, validarConfirmacao, validarPalavraPasse } from '../../lib/validacao'
 
 /** Aberto a partir da ligação de recuperação enviada por email. */
 export function NovaPalavraPasse() {
@@ -62,7 +62,7 @@ export function NovaPalavraPasse() {
           value={palavraPasse}
           onChange={(e) => setPalavraPasse(e.target.value)}
           erro={erros.palavraPasse}
-          ajuda={`Mínimo de ${MIN_PALAVRA_PASSE} caracteres, com letras e números.`}
+          ajuda={REGRAS_PALAVRA_PASSE}
         />
         <Input
           rotulo="Confirmar palavra-passe"

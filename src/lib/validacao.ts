@@ -1,4 +1,10 @@
-export const MIN_PALAVRA_PASSE = 8
+/** Igual às regras do Supabase Auth (Authentication > Sign In / Providers > Email). Se mudar lá, mude aqui. */
+export const MIN_PALAVRA_PASSE = 12
+
+/** Texto de ajuda dos campos de palavra-passe. */
+export const REGRAS_PALAVRA_PASSE = `Mínimo de ${MIN_PALAVRA_PASSE} caracteres, com letras maiúsculas e minúsculas, números e símbolos (por exemplo ! # $ % & * ? @).`
+
+const SIMBOLO = /[!@#$%^&*()_+\-=[\]{};':"\\|<>?,./`~]/
 
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -13,8 +19,8 @@ export function validarPalavraPasse(palavraPasse: string): string | undefined {
   if (!palavraPasse) return 'Indique a palavra-passe.'
   if (palavraPasse.length < MIN_PALAVRA_PASSE)
     return `A palavra-passe tem de ter pelo menos ${MIN_PALAVRA_PASSE} caracteres.`
-  if (!/[A-Za-z]/.test(palavraPasse) || !/\d/.test(palavraPasse))
-    return 'A palavra-passe tem de ter letras e números.'
+  if (!/[a-z]/.test(palavraPasse) || !/[A-Z]/.test(palavraPasse) || !/\d/.test(palavraPasse) || !SIMBOLO.test(palavraPasse))
+    return 'A palavra-passe tem de ter letras maiúsculas e minúsculas, números e símbolos.'
   return undefined
 }
 

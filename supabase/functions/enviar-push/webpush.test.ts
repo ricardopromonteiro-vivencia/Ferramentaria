@@ -9,6 +9,7 @@ import {
   MAX_PAYLOAD,
   type ChavesVapid,
   type Subscricao,
+  endpointPermitido,
 } from './webpush.ts'
 
 const texto = new TextEncoder()
@@ -183,7 +184,7 @@ describe('enviarPush', () => {
   async function preparar() {
     const dispositivo = await novoDispositivo()
     const vapid = await chavesVapid()
-    const subscricao: Subscricao = { endpoint: 'https://push.exemplo.pt/envio/abc', ...dispositivo.chaves }
+    const subscricao: Subscricao = { endpoint: 'https://fcm.googleapis.com/fcm/send/abc', ...dispositivo.chaves }
     return { dispositivo, vapid, subscricao }
   }
 
@@ -228,8 +229,52 @@ describe('enviarPush', () => {
   it('chaves do dispositivo inválidas contam como dispositivo expirado, sem fazer o pedido', async () => {
     const { vapid } = await preparar()
     const fetchFn = resposta(201)
-    const resultado = await enviarPush({ endpoint: 'https://push.exemplo.pt/x', p256dh: 'lixo', auth: 'lixo' }, 'x', vapid, { fetchFn })
+    const resultado = await enviarPush({ endpoint: 'https://fcm.googleapis.com/fcm/send/x', p256dh: 'lixo', auth: 'lixo' }, 'x', vapid, { fetchFn })
     expect(resultado).toBe('expirada')
+    expect(fetchFn).not.toHaveBeenCalled()
+  })
+})
+
+describe('endpointPermitido', () => {
+  it('aceita os serviços de push conhecidos', () => {
+    for (const e of [
+      'https://fcm.googleapis.com/fcm/send/abc',
+      'https://fcm.googleapis.com/wp/abc',
+      'https://updates.push.services.mozilla.com/wpush/v2/xyz',
+      'https://wns2-par02p.notify.windows.com/w/?token=abc',
+      'https://web.push.apple.com/QGx',
+      'https://fcm.googleapis.com:443/fcm/send/abc',
+    ]) {
+      expect(endpointPermitido(e), e).toBe(true)
+    }
+  })
+
+  it('recusa endereços que não são de um serviço de push (SSRF)', () => {
+    for (const e of [
+      'https://push.exemplo.pt/x',
+      'http://fcm.googleapis.com/fcm/send/abc',
+      'https://fcm.googleapis.com@servidor-interno.local/x',
+      'https://fcm.googleapis.com.outro.sitio/x',
+      'https://outro.sitio/fcm.googleapis.com/',
+      'https://utilizador:segredo@fcm.googleapis.com/x',
+      'https://fcm.googleapis.com:8443/x',
+      'https://169.254.169.254/latest/meta-data/',
+      'https://localhost/x',
+      'https://evilpush.apple.com.outro.sitio/',
+      'https://notify.windows.com.outro.sitio/',
+      'ftp://fcm.googleapis.com/x',
+      'isto não é um endereço',
+      '',
+    ]) {
+      expect(endpointPermitido(e), e).toBe(false)
+    }
+  })
+
+  it('enviarPush não contacta um endereço recusado e manda apagar o dispositivo', async () => {
+    const fetchFn = vi.fn()
+    const vapid = await chavesVapid()
+    const r = await enviarPush({ endpoint: 'https://169.254.169.254/x', p256dh: 'a', auth: 'b' }, 'x', vapid, { fetchFn })
+    expect(r).toBe('expirada')
     expect(fetchFn).not.toHaveBeenCalled()
   })
 })

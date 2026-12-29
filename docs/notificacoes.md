@@ -76,3 +76,4 @@ Os ícones da aplicação instalada são provisórios; os definitivos, gerados a
 - Ao terminar a sessão, o dispositivo deixa de receber os avisos dessa conta.
 - O conteúdo do push é cifrado de ponta a ponta (RFC 8291) e o servidor identifica-se com VAPID (RFC 8292).
 - A função só responde a quem tem o segredo `CRON_SECRET`.
+- Só são aceites dispositivos de serviços de push conhecidos (Chrome, Edge e Android; Firefox; Safari; Windows), no máximo 10 por utilizador. A função nunca contacta outros endereços.

@@ -11,6 +11,8 @@ const guardarAlerta = vi.fn()
 const registarEvento = vi.fn()
 const removerEvento = vi.fn()
 const removerAlerta = vi.fn()
+const carregarDocumento = vi.fn()
+const carregarLink = vi.fn()
 
 const emDias = (n: number) => paraInputData(addDays(new Date(), n))
 
@@ -46,6 +48,8 @@ vi.mock('./api', () => ({
 
 vi.mock('../anexos/api', () => ({
   useAnexos: () => ({ data: dados.anexos }),
+  useCarregarDocumento: () => ({ mutateAsync: carregarDocumento, isPending: false }),
+  useCarregarLink: () => ({ mutateAsync: carregarLink, isPending: false }),
   useUrlsAssinadas: (_b: string, caminhos: string[]) => ({
     data: Object.fromEntries(caminhos.map((c) => [c, `https://exemplo/${c}`])),
   }),
@@ -76,6 +80,8 @@ describe('SeparadorManutencao', () => {
   beforeEach(() => {
     guardarAlerta.mockReset()
     registarEvento.mockReset()
+    carregarDocumento.mockReset()
+    carregarLink.mockReset()
     removerEvento.mockReset()
     removerAlerta.mockReset()
     dados.alertas = []
@@ -179,7 +185,8 @@ describe('SeparadorManutencao', () => {
     fireEvent.change(within(dialogo).getByLabelText(/^Válido até/), { target: { value: '2027-12-01' } })
     expect(within(dialogo).getByLabelText('Atualizar o alerta de inspeção para esta validade')).toBeChecked()
     await userEvent.type(within(dialogo).getByLabelText(/^Responsável/), 'Inspeções Norte')
-    await userEvent.selectOptions(within(dialogo).getByLabelText('Documento'), 'd1')
+    await userEvent.selectOptions(within(dialogo).getByLabelText('Documento'), 'existente')
+    await userEvent.selectOptions(within(dialogo).getByLabelText('Documento já carregado'), 'd1')
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Registar' }))
 
     expect(registarEvento).toHaveBeenCalledWith(
@@ -192,6 +199,58 @@ describe('SeparadorManutencao', () => {
     expect(await screen.findByText('Inspeção registada.')).toBeInTheDocument()
   })
 
+  it('carrega um documento novo no próprio registo e associa-o', async () => {
+    carregarDocumento.mockResolvedValue({ id: 'novo1', nome: 'cert.pdf', tamanhoOriginal: 10, tamanhoFinal: 10 })
+    registarEvento.mockImplementation((_v, opcoes) => opcoes.onSuccess())
+    montar(true)
+    await userEvent.click(screen.getByRole('button', { name: 'Registar manutenção' }))
+    const dialogo = screen.getByRole('dialog', { name: 'Registar manutenção' })
+    await userEvent.selectOptions(within(dialogo).getByLabelText('Documento'), 'novo')
+    const ficheiro = new File(['x'], 'cert.pdf', { type: 'application/pdf' })
+    await userEvent.upload(within(dialogo).getByLabelText('Escolher documento'), ficheiro)
+    expect(within(dialogo).getByText(/cert\.pdf/)).toBeInTheDocument()
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Registar' }))
+
+    expect(carregarDocumento).toHaveBeenCalledWith(expect.objectContaining({ ficheiro, tipo: 'certificado' }))
+    expect(registarEvento).toHaveBeenCalledWith(expect.objectContaining({ anexoId: 'novo1' }), expect.any(Object))
+  })
+
+  it('aceita uma fotografia da câmara ou da galeria e recusa ficheiros não suportados', async () => {
+    montar(true)
+    await userEvent.click(screen.getByRole('button', { name: 'Registar manutenção' }))
+    const dialogo = screen.getByRole('dialog', { name: 'Registar manutenção' })
+    await userEvent.selectOptions(within(dialogo).getByLabelText('Documento'), 'novo')
+    expect(within(dialogo).getByLabelText('Tirar fotografia')).toHaveAttribute('capture', 'environment')
+    expect(within(dialogo).getByLabelText('Escolher da galeria')).toHaveAttribute('accept', 'image/*')
+    await userEvent.upload(
+      within(dialogo).getByLabelText('Escolher documento'),
+      new File(['x'], 'video.mp4', { type: 'video/mp4' }),
+      { applyAccept: false },
+    )
+    expect(within(dialogo).getByRole('alert')).toHaveTextContent('formato não suportado')
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Registar' }))
+    expect(carregarDocumento).not.toHaveBeenCalled()
+    expect(registarEvento).not.toHaveBeenCalled()
+  })
+
+  it('associa um documento por link, validando o endereço', async () => {
+    carregarLink.mockResolvedValue({ id: 'link1', nome: 'cert.pdf' })
+    registarEvento.mockImplementation((_v, opcoes) => opcoes.onSuccess())
+    montar(true)
+    await userEvent.click(screen.getByRole('button', { name: 'Registar manutenção' }))
+    const dialogo = screen.getByRole('dialog', { name: 'Registar manutenção' })
+    await userEvent.selectOptions(within(dialogo).getByLabelText('Documento'), 'link')
+    await userEvent.type(within(dialogo).getByLabelText('Link do documento'), 'javascript:alert(1)')
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Registar' }))
+    expect(within(dialogo).getByText(/http:\/\/ ou https:\/\//)).toBeInTheDocument()
+    expect(carregarLink).not.toHaveBeenCalled()
+
+    await userEvent.clear(within(dialogo).getByLabelText('Link do documento'))
+    await userEvent.type(within(dialogo).getByLabelText('Link do documento'), 'https://exemplo.pt/cert.pdf')
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Registar' }))
+    expect(carregarLink).toHaveBeenCalledWith(expect.objectContaining({ endereco: 'https://exemplo.pt/cert.pdf', tipo: 'certificado' }))
+    expect(registarEvento).toHaveBeenCalledWith(expect.objectContaining({ anexoId: 'link1' }), expect.any(Object))
+  })
   it('não atualiza o alerta se a opção estiver desligada, e a reparação aponta para a manutenção', async () => {
     registarEvento.mockImplementation((_v, opcoes) => opcoes.onSuccess())
     montar(true)

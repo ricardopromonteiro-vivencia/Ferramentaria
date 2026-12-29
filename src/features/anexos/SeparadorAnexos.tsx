@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useCallback, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import {
   Aviso,
   Button,
@@ -16,6 +16,7 @@ import {
   useAnexos,
   useCarregarDocumento,
   useCarregarFoto,
+  useCarregarLink,
   useDefinirFotoPrincipal,
   useRemoverAnexo,
   useUrlsAssinadas,
@@ -26,6 +27,7 @@ import {
   ROTULOS_TIPO_ANEXO,
   validarDocumento,
   validarFoto,
+  validarLink,
 } from './ficheiros'
 
 type Mensagem = { tipo: 'sucesso' | 'erro' | 'info'; texto: string }
@@ -52,6 +54,7 @@ export function SeparadorAnexos({ ferramentaId, nomeFerramenta, fotoPrincipal, p
 
   const carregarFoto = useCarregarFoto(ferramentaId)
   const carregarDocumento = useCarregarDocumento(ferramentaId)
+  const carregarLink = useCarregarLink(ferramentaId)
   const remover = useRemoverAnexo(ferramentaId)
   const definirPrincipal = useDefinirFotoPrincipal(ferramentaId)
 
@@ -63,6 +66,11 @@ export function SeparadorAnexos({ ferramentaId, nomeFerramenta, fotoPrincipal, p
   const [descricaoDoc, setDescricaoDoc] = useState('')
   const [ficheiroDoc, setFicheiroDoc] = useState<File | null>(null)
   const [erroDoc, setErroDoc] = useState<string>()
+  const [origemDoc, setOrigemDoc] = useState<'ficheiro' | 'link'>('ficheiro')
+  const [linkDoc, setLinkDoc] = useState('')
+  const [dialogoLinkFoto, setDialogoLinkFoto] = useState(false)
+  const [linkFoto, setLinkFoto] = useState('')
+  const [erroLinkFoto, setErroLinkFoto] = useState<string>()
   const refInputFotos = useRef<HTMLInputElement>(null)
   const refInputDoc = useRef<HTMLInputElement>(null)
 
@@ -107,8 +115,49 @@ export function SeparadorAnexos({ ferramentaId, nomeFerramenta, fotoPrincipal, p
     }
   }
 
+  // Estável: o diálogo devolve o foco ao botão Cancelar sempre que esta função muda
+  const fecharDialogoLinkFoto = useCallback(() => {
+    setDialogoLinkFoto(false)
+    setErroLinkFoto(undefined)
+  }, [])
+
+  async function aoGuardarLinkFoto() {
+    const valido = validarLink(linkFoto)
+    if (!valido.ok) {
+      setErroLinkFoto(valido.erro)
+      return
+    }
+    setErroLinkFoto(undefined)
+    try {
+      await carregarLink.mutateAsync({ endereco: valido.url, tipo: 'foto' })
+      setMensagem({ tipo: 'sucesso', texto: 'Fotografia adicionada por link.' })
+      setDialogoLinkFoto(false)
+      setLinkFoto('')
+    } catch (err) {
+      setErroLinkFoto((err as Error).message)
+    }
+  }
+
   async function aoCarregarDocumento(e: FormEvent) {
     e.preventDefault()
+    if (origemDoc === 'link') {
+      const valido = validarLink(linkDoc)
+      if (!valido.ok) {
+        setErroDoc(valido.erro)
+        return
+      }
+      setErroDoc(undefined)
+      setMensagem(null)
+      try {
+        await carregarLink.mutateAsync({ endereco: valido.url, tipo: tipoDoc, descricao: descricaoDoc })
+        setMensagem({ tipo: 'sucesso', texto: 'Documento adicionado por link.' })
+        setLinkDoc('')
+        setDescricaoDoc('')
+      } catch (err) {
+        setMensagem({ tipo: 'erro', texto: (err as Error).message })
+      }
+      return
+    }
     if (!ficheiroDoc) {
       setErroDoc('Escolha um ficheiro.')
       return
@@ -190,6 +239,9 @@ export function SeparadorAnexos({ ferramentaId, nomeFerramenta, fotoPrincipal, p
                   onChange={aoEscolherFotos}
                   disabled={ocupado}
                 />
+                <Button variante="secundario" onClick={() => setDialogoLinkFoto(true)} disabled={ocupado}>
+                  Adicionar por link
+                </Button>
                 <Button variante="destaque" onClick={() => refInputFotos.current?.click()} disabled={ocupado}>
                   Adicionar fotografias
                 </Button>
@@ -271,19 +323,45 @@ export function SeparadorAnexos({ ferramentaId, nomeFerramenta, fotoPrincipal, p
               maxLength={500}
               ajuda="Opcional. Por exemplo, certificado de calibração 2026."
             />
-            <Input
-              ref={refInputDoc}
-              rotulo="Ficheiro"
-              type="file"
-              accept={ACEITAR_DOCUMENTOS}
-              onChange={(e) => setFicheiroDoc(e.target.files?.[0] ?? null)}
-              erro={erroDoc}
-              ajuda="PDF, Word, Excel, texto ou imagem. Máximo 20 MB."
-              className="py-2"
-            />
+            <div className="flex flex-col gap-3 sm:col-span-2">
+              <Select
+                rotulo="Origem"
+                value={origemDoc}
+                onChange={(e) => {
+                  setOrigemDoc(e.target.value as typeof origemDoc)
+                  setErroDoc(undefined)
+                }}
+              >
+                <option value="ficheiro">Ficheiro</option>
+                <option value="link">Link</option>
+              </Select>
+              {origemDoc === 'ficheiro' ? (
+                <Input
+                  ref={refInputDoc}
+                  rotulo="Ficheiro"
+                  type="file"
+                  accept={ACEITAR_DOCUMENTOS}
+                  onChange={(e) => setFicheiroDoc(e.target.files?.[0] ?? null)}
+                  erro={erroDoc}
+                  ajuda="PDF, Word, Excel, texto ou imagem. Máximo 20 MB."
+                  className="py-2"
+                />
+              ) : (
+                <Input
+                  rotulo="Link do documento"
+                  type="url"
+                  inputMode="url"
+                  value={linkDoc}
+                  onChange={(e) => setLinkDoc(e.target.value)}
+                  erro={erroDoc}
+                  maxLength={2000}
+                  ajuda="Endereço completo, começado por https://. O documento fica no sítio original."
+                />
+              )}
+            </div>
             <div className="flex items-start sm:pt-6">
-              <Button type="submit" disabled={ocupado} larguraTotal>
-                Carregar documento
+              <Button type="submit" disabled={ocupado || carregarLink.isPending} larguraTotal>
+                {origemDoc === 'link' ? 'Adicionar link' : 'Carregar documento'}
               </Button>
             </div>
           </form>
@@ -340,6 +418,26 @@ export function SeparadorAnexos({ ferramentaId, nomeFerramenta, fotoPrincipal, p
         <p>
           Remover <strong>{aRemover?.nome}</strong> de {nomeFerramenta}? Esta ação não pode ser desfeita.
         </p>
+      </Dialogo>
+
+      <Dialogo
+        aberto={dialogoLinkFoto}
+        titulo="Adicionar fotografia por link"
+        textoConfirmar="Adicionar"
+        aProcessar={carregarLink.isPending}
+        aoConfirmar={() => void aoGuardarLinkFoto()}
+        aoCancelar={fecharDialogoLinkFoto}
+      >
+        <Input
+          rotulo="Link da imagem"
+          type="url"
+          inputMode="url"
+          value={linkFoto}
+          onChange={(e) => setLinkFoto(e.target.value)}
+          erro={erroLinkFoto}
+          maxLength={2000}
+          ajuda="Endereço completo da imagem, começado por https://. A imagem fica no sítio original e não é reduzida."
+        />
       </Dialogo>
 
       <VisorImagem

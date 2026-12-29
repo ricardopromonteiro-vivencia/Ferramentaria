@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
   caminhoMiniatura,
+  eLink,
   formatarTamanho,
   mimeDe,
+  nomeDeLink,
   trocarExtensao,
   validarDocumento,
   validarFoto,
+  validarLink,
 } from './ficheiros'
 
 const f = (name: string, type: string, size = 1000) => ({ name, type, size })
@@ -43,5 +46,31 @@ describe('ficheiros', () => {
     expect(caminhoMiniatura('abc/123.jpg')).toBe('abc/123_mini.jpg')
     expect(trocarExtensao('IMG_0001.HEIC', 'jpg')).toBe('IMG_0001.jpg')
     expect(trocarExtensao('foto', 'webp')).toBe('foto.webp')
+  })
+})
+
+describe('links', () => {
+  it('aceita apenas endereços http e https', () => {
+    expect(validarLink(' https://exemplo.pt/a b.pdf ').ok).toBe(false)
+    expect(validarLink('https://exemplo.pt/cert.pdf')).toEqual({ ok: true, url: 'https://exemplo.pt/cert.pdf' })
+    expect(validarLink('  http://exemplo.pt/x.png ')).toEqual({ ok: true, url: 'http://exemplo.pt/x.png' })
+    for (const mau of ['', 'javascript:alert(1)', 'data:text/html,x', 'ftp://exemplo.pt/x', 'exemplo.pt/x', 'https://']) {
+      expect(validarLink(mau).ok).toBe(false)
+    }
+  })
+
+  it('reconhece links e nunca lhes acrescenta sufixo de miniatura', () => {
+    expect(eLink('https://exemplo.pt/a.jpg')).toBe(true)
+    expect(eLink('f1/a.webp')).toBe(false)
+    expect(caminhoMiniatura('https://exemplo.pt/a.jpg')).toBe('https://exemplo.pt/a.jpg')
+  })
+
+  it('dá um nome ao link', () => {
+    expect(nomeDeLink('https://exemplo.pt/docs/Certificado%202026.pdf')).toBe('Certificado 2026.pdf')
+    expect(nomeDeLink('https://exemplo.pt/')).toBe('exemplo.pt')
+  })
+
+  it('mostra "Link" em vez do tamanho', () => {
+    expect(formatarTamanho(null)).toBe('Link')
   })
 })

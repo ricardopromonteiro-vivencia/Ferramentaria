@@ -67,7 +67,8 @@ export function validarDocumento(ficheiro: Pick<File, 'name' | 'type' | 'size'>)
   return undefined
 }
 
-export function formatarTamanho(bytes: number): string {
+export function formatarTamanho(bytes: number | null): string {
+  if (bytes === null) return 'Link'
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
   return `${(bytes / (1024 * 1024)).toLocaleString('pt-PT', { maximumFractionDigits: 1 })} MB`
@@ -75,6 +76,7 @@ export function formatarTamanho(bytes: number): string {
 
 /** Caminho da miniatura a partir do caminho da foto: "id/abc.webp" passa a "id/abc_mini.webp". */
 export function caminhoMiniatura(caminho: string): string {
+  if (eLink(caminho)) return caminho
   return caminho.replace(/(\.[a-z0-9]+)$/i, '_mini$1')
 }
 
@@ -82,4 +84,36 @@ export function caminhoMiniatura(caminho: string): string {
 export function trocarExtensao(nome: string, nova: string): string {
   const i = nome.lastIndexOf('.')
   return `${i > 0 ? nome.slice(0, i) : nome}.${nova}`
+}
+
+/** Nos anexos por link, o "caminho" guarda o endereço completo. */
+export function eLink(caminho: string): boolean {
+  return /^https?:\/\//i.test(caminho)
+}
+
+const MAX_LINK = 2000
+
+/** Valida e normaliza um endereço (apenas http e https). Devolve o endereço ou o erro. */
+export function validarLink(texto: string): { ok: true; url: string } | { ok: false; erro: string } {
+  const limpo = texto.trim()
+  if (!limpo) return { ok: false, erro: 'Indique o link.' }
+  if (limpo.length > MAX_LINK || /\s/.test(limpo)) return { ok: false, erro: 'Link inválido.' }
+  try {
+    const u = new URL(limpo)
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return { ok: false, erro: 'O link tem de começar por http:// ou https://.' }
+    return { ok: true, url: u.toString() }
+  } catch {
+    return { ok: false, erro: 'Link inválido. Cole o endereço completo, por exemplo https://exemplo.pt/certificado.pdf.' }
+  }
+}
+
+/** Nome para mostrar de um link: o último troço do endereço ou, se não existir, o domínio. */
+export function nomeDeLink(url: string): string {
+  try {
+    const u = new URL(url)
+    const ultimo = decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() ?? '')
+    return (ultimo || u.hostname).slice(0, 255)
+  } catch {
+    return url.slice(0, 255)
+  }
 }

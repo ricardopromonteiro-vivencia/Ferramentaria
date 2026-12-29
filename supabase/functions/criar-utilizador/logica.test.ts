@@ -1,17 +1,24 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
+import { validarPalavraPasse } from '../../../src/lib/validacao.ts'
 import { gerarPalavraPasse, TAMANHO_PALAVRA_PASSE, validarPedido } from './logica.ts'
 
 describe('gerarPalavraPasse', () => {
-  it('tem 12 caracteres, com minúsculas, maiúsculas e números, sem carateres ambíguos', () => {
+  it('tem 14 caracteres, com minúsculas, maiúsculas, números e símbolos, sem carateres ambíguos', () => {
     for (let i = 0; i < 300; i++) {
       const p = gerarPalavraPasse()
       expect(p).toHaveLength(TAMANHO_PALAVRA_PASSE)
       expect(p).toMatch(/[a-z]/)
       expect(p).toMatch(/[A-Z]/)
       expect(p).toMatch(/\d/)
+      expect(p).toMatch(/[!#$%&*+\-=?@_]/)
       expect(p).not.toMatch(/[01lIOo]/)
+      expect(p).toMatch(/^[A-Za-z2-9!#$%&*+\-=?@_]+$/)
     }
+  })
+
+  it('cumpre sempre a regra de palavra-passe da aplicação e do Supabase', () => {
+    for (let i = 0; i < 300; i++) expect(validarPalavraPasse(gerarPalavraPasse())).toBeUndefined()
   })
 
   it('gera valores diferentes', () => {

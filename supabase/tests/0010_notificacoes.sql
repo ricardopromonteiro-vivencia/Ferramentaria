@@ -338,15 +338,15 @@ end $$;
 do $$
 declare n integer;
 begin
-  perform public.guardar_subscricao_push('https://push.exemplo.pt/envio/abc123', repeat('A', 87), repeat('B', 22), 'Chrome em Android');
-  perform public.guardar_subscricao_push('https://push.exemplo.pt/envio/abc123', repeat('A', 87), repeat('B', 22), 'Chrome em Android');
+  perform public.guardar_subscricao_push('https://fcm.googleapis.com/fcm/send/abc123', repeat('A', 87), repeat('B', 22), 'Chrome em Android');
+  perform public.guardar_subscricao_push('https://fcm.googleapis.com/fcm/send/abc123', repeat('A', 87), repeat('B', 22), 'Chrome em Android');
   select count(*) into n from public.push_subscricoes;
   if n <> 1 then raise exception 'FALHOU 11: % dispositivos em vez de 1', n; end if;
 
   begin perform public.guardar_subscricao_push('http://inseguro.exemplo.pt/x', repeat('A', 87), repeat('B', 22));
     raise exception 'FALHOU 11: aceitou endpoint sem HTTPS';
   exception when others then if sqlerrm like 'FALHOU%' then raise; end if; end;
-  begin perform public.guardar_subscricao_push('https://push.exemplo.pt/y', 'curta', repeat('B', 22));
+  begin perform public.guardar_subscricao_push('https://fcm.googleapis.com/fcm/send/y', 'curta', repeat('B', 22));
     raise exception 'FALHOU 11: aceitou chave p256dh inválida';
   exception when others then if sqlerrm like 'FALHOU%' then raise; end if; end;
 
@@ -364,7 +364,7 @@ end $$;
 select set_config('request.jwt.claims', '{"sub":"eded0000-0000-0000-0000-000000000002","role":"authenticated"}', true);
 do $$
 begin
-  perform public.guardar_subscricao_push('https://push.exemplo.pt/envio/abc123', repeat('A', 87), repeat('B', 22), 'Chrome em Android');
+  perform public.guardar_subscricao_push('https://fcm.googleapis.com/fcm/send/abc123', repeat('A', 87), repeat('B', 22), 'Chrome em Android');
   if (select count(*) from public.push_subscricoes) <> 1 then raise exception 'FALHOU 11: o dispositivo não passou para a Ana'; end if;
 end $$;
 
@@ -373,12 +373,12 @@ select set_config('request.jwt.claims', '{"sub":"eded0000-0000-0000-0000-0000000
 do $$
 begin
   if (select count(*) from public.push_subscricoes) <> 0 then raise exception 'FALHOU 11: o Rui ainda vê o dispositivo'; end if;
-  perform public.remover_subscricao_push('https://push.exemplo.pt/envio/abc123');
+  perform public.remover_subscricao_push('https://fcm.googleapis.com/fcm/send/abc123');
 end $$;
 reset role;
 do $$
 begin
-  if (select count(*) from public.push_subscricoes where endpoint = 'https://push.exemplo.pt/envio/abc123') <> 1 then
+  if (select count(*) from public.push_subscricoes where endpoint = 'https://fcm.googleapis.com/fcm/send/abc123') <> 1 then
     raise exception 'FALHOU 11: removeu o dispositivo de outra pessoa';
   end if;
 end $$;
@@ -386,11 +386,11 @@ end $$;
 -- A Ana remove o seu
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"eded0000-0000-0000-0000-000000000002","role":"authenticated"}', true);
-select public.remover_subscricao_push('https://push.exemplo.pt/envio/abc123');
+select public.remover_subscricao_push('https://fcm.googleapis.com/fcm/send/abc123');
 reset role;
 do $$
 begin
-  if exists (select 1 from public.push_subscricoes where endpoint = 'https://push.exemplo.pt/envio/abc123') then
+  if exists (select 1 from public.push_subscricoes where endpoint = 'https://fcm.googleapis.com/fcm/send/abc123') then
     raise exception 'FALHOU 11: não removeu o próprio dispositivo';
   end if;
   raise notice 'OK 11: dispositivos passam de um utilizador para outro e só o dono remove';
@@ -404,8 +404,8 @@ do $$
 declare linhas integer; sem_dispositivo integer; tentativas integer;
 begin
   insert into public.push_subscricoes (utilizador_id, endpoint, p256dh, auth)
-  values ('eded0000-0000-0000-0000-000000000003', 'https://push.exemplo.pt/rui-1', repeat('C', 87), repeat('D', 22)),
-         ('eded0000-0000-0000-0000-000000000003', 'https://push.exemplo.pt/rui-2', repeat('C', 87), repeat('D', 22));
+  values ('eded0000-0000-0000-0000-000000000003', 'https://fcm.googleapis.com/fcm/send/rui-1', repeat('C', 87), repeat('D', 22)),
+         ('eded0000-0000-0000-0000-000000000003', 'https://fcm.googleapis.com/fcm/send/rui-2', repeat('C', 87), repeat('D', 22));
 
   -- Isola o teste: tudo o que não é do Rui conta como já enviado
   update public.notificacoes set push_enviado_em = now() where destinatario_id <> 'eded0000-0000-0000-0000-000000000003';
@@ -433,7 +433,7 @@ do $$
 declare ids uuid[]; expirado uuid; transf uuid; tentativas integer;
 begin
   select array_agg(id) into ids from public.notificacoes where destinatario_id = 'eded0000-0000-0000-0000-000000000003' and tipo = 'teste';
-  select id into expirado from public.push_subscricoes where endpoint = 'https://push.exemplo.pt/rui-1';
+  select id into expirado from public.push_subscricoes where endpoint = 'https://fcm.googleapis.com/fcm/send/rui-1';
   perform public.concluir_envio_push(ids, array[expirado]);
 
   if exists (select 1 from public.notificacoes where id = any(ids) and push_enviado_em is null) then raise exception 'FALHOU 13: avisos não marcados como enviados'; end if;

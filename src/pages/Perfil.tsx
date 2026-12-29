@@ -6,7 +6,7 @@ import { CartaoPush } from '../features/notificacoes/CartaoPush'
 import { traduzirErro } from '../lib/erros'
 import { supabase } from '../lib/supabase'
 import {
-  MIN_PALAVRA_PASSE,
+  REGRAS_PALAVRA_PASSE,
   validarConfirmacao,
   validarNome,
   validarPalavraPasse,
@@ -116,7 +116,7 @@ function AlterarPalavraPasse() {
             value={palavraPasse}
             onChange={(e) => setPalavraPasse(e.target.value)}
             erro={erros.palavraPasse}
-            ajuda={`Mínimo de ${MIN_PALAVRA_PASSE} caracteres, com letras e números.`}
+            ajuda={REGRAS_PALAVRA_PASSE}
           />
           <Input
             rotulo="Confirmar palavra-passe"

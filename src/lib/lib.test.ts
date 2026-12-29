@@ -9,14 +9,16 @@ describe('validação', () => {
     expect(validarEmail(' nome@empresa.pt ')).toBeUndefined()
   })
 
-  it('exige palavra-passe com 8 caracteres, letras e números', () => {
+  it('exige 12 caracteres, com maiúsculas, minúsculas, números e símbolos (regra do Supabase)', () => {
     expect(validarPalavraPasse('')).toBe('Indique a palavra-passe.')
-    expect(validarPalavraPasse('abc12')).toMatch(/pelo menos 8/)
-    expect(validarPalavraPasse('abcdefgh')).toMatch(/letras e números/)
-    expect(validarPalavraPasse('12345678')).toMatch(/letras e números/)
-    expect(validarPalavraPasse('ferram3nta')).toBeUndefined()
+    expect(validarPalavraPasse('Ab1!')).toMatch(/pelo menos 12/)
+    expect(validarPalavraPasse('abcdefghijk1!')).toMatch(/maiúsculas e minúsculas, números e símbolos/)
+    expect(validarPalavraPasse('ABCDEFGHIJK1!')).toMatch(/maiúsculas e minúsculas/)
+    expect(validarPalavraPasse('Abcdefghijkl!')).toMatch(/números/)
+    expect(validarPalavraPasse('Abcdefghijk12')).toMatch(/símbolos/)
+    expect(validarPalavraPasse('Ferram3nta-Segura')).toBeUndefined()
+    expect(validarPalavraPasse('Kx7mPq4RtW2z!#')).toBeUndefined()
   })
-
   it('confirma a palavra-passe', () => {
     expect(validarConfirmacao('abc', '')).toBe('Confirme a palavra-passe.')
     expect(validarConfirmacao('abc', 'abd')).toBe('As palavras-passe não coincidem.')

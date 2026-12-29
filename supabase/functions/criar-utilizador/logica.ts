@@ -3,9 +3,11 @@
 const MINUSCULAS = 'abcdefghijkmnpqrstuvwxyz' // sem l e o
 const MAIUSCULAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ' // sem I e O
 const DIGITOS = '23456789' // sem 0 e 1
-const TODOS = MINUSCULAS + MAIUSCULAS + DIGITOS
+const SIMBOLOS = '!#$%&*+-=?@_' // fáceis de escrever e aceites pelo Supabase
+const TODOS = MINUSCULAS + MAIUSCULAS + DIGITOS + SIMBOLOS
 
-export const TAMANHO_PALAVRA_PASSE = 12
+// O Supabase exige no mínimo 12 caracteres, com minúsculas, maiúsculas, números e símbolos
+export const TAMANHO_PALAVRA_PASSE = 14
 
 /** Gera números de 32 bits aleatórios; substituível nos testes. */
 export type Aleatorio = (n: number) => Uint32Array
@@ -26,13 +28,18 @@ function escolher(conjunto: string, aleatorio: Aleatorio): string {
 }
 
 /**
- * Palavra-passe de 12 caracteres com minúsculas, maiúsculas e números, sem carateres
- * que se confundem ao ler (0/O, 1/l/I). Cumpre a regra da aplicação: 8 ou mais, com letras e números.
+ * Palavra-passe de 14 caracteres com minúsculas, maiúsculas, números e símbolos, sem carateres
+ * que se confundem ao ler (0/O, 1/l/I). Cumpre a regra do Supabase e da aplicação (12 ou mais, com os 4 grupos).
  */
 export function gerarPalavraPasse(aleatorio: Aleatorio = aleatorioSeguro): string {
-  const c = [escolher(MINUSCULAS, aleatorio), escolher(MAIUSCULAS, aleatorio), escolher(DIGITOS, aleatorio)]
+  const c = [
+    escolher(MINUSCULAS, aleatorio),
+    escolher(MAIUSCULAS, aleatorio),
+    escolher(DIGITOS, aleatorio),
+    escolher(SIMBOLOS, aleatorio),
+  ]
   while (c.length < TAMANHO_PALAVRA_PASSE) c.push(escolher(TODOS, aleatorio))
-  // Fisher-Yates: as posições dos três primeiros não ficam previsíveis
+  // Fisher-Yates: as posições dos quatro primeiros não ficam previsíveis
   for (let i = c.length - 1; i > 0; i--) {
     const j = indice(i + 1, aleatorio)
     ;[c[i], c[j]] = [c[j], c[i]]

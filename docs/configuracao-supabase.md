@@ -157,8 +157,8 @@ Authentication > Sign In / Providers > **Email**:
 
 - Enable Email provider: ligado.
 - Confirm email: recomendado ligado (o utilizador confirma o email antes de entrar).
-- Minimum password length: **8**.
-- Password requirements: **Letters and digits** (igual à validação da app).
+- Minimum password length: **12**.
+- Password requirements: **Lowercase, uppercase letters, digits and symbols** (igual à validação da app: src/lib/validacao.ts).
 
 Authentication > **URL Configuration**:
 
@@ -233,6 +233,10 @@ A aplicação deixou de ter registo público. Só o administrador cria contas, e
 
 Como funciona:
 - A função confirma que quem chama é um administrador ativo e valida o nome e o email.
-- Gera uma palavra-passe de 12 caracteres (letras e números, sem 0/O/1/l/I), cria a conta com o email já confirmado e o papel utilizador, e devolve a palavra-passe uma única vez. Não a guarda nem a escreve em logs.
+- Gera uma palavra-passe de 14 caracteres (minúsculas, maiúsculas, números e símbolos, sem 0/O/1/l/I), cria a conta com o email já confirmado e o papel utilizador, e devolve a palavra-passe uma única vez. Não a guarda nem a escreve em logs.
 - Depois de criar, a aplicação mostra as credenciais e o botão **Enviar email**, que abre o programa de email do dispositivo (Outlook, Gmail, etc.) com a mensagem de boas-vindas já escrita, incluindo o endereço, o email, a palavra-passe e a indicação de a alterar em "O meu perfil".
 - Se a janela for fechada sem enviar, a palavra-passe já não se pode consultar. O utilizador pode usar "Esqueceu-se da palavra-passe?" no ecrã de entrada.
+
+## 3q. Reforço de segurança
+
+No SQL Editor, execute supabase/migrations/20261215000017_seguranca.sql (depois da 0016) e depois supabase/tests/0017_seguranca.sql. A migração acrescenta o limite de pedidos no servidor (tabela limites_pedidos e função consumir_limite, só para as Edge Functions e para funções da base de dados), restringe os endereços de push a serviços conhecidos, limita a 10 os dispositivos por utilizador e a 5 por hora as notificações de teste, e retira a execução de funções de trigger aos papéis da API. Depois de a executar, volte a publicar as funções: npx supabase functions deploy criar-utilizador e npx supabase functions deploy enviar-push --no-verify-jwt. O ficheiro docs/seguranca.md resume tudo.

@@ -4,7 +4,7 @@ import { ErroApp } from '../../lib/erros'
 import { extensaoDe, otimizarImagem, PERFIL_DOCUMENTO, PERFIL_FOTO } from '../../lib/imagem'
 import { supabase } from '../../lib/supabase'
 import { CHAVES } from '../ferramentas/api'
-import { caminhoMiniatura, eImagem, extensao, mimeDe, trocarExtensao } from './ficheiros'
+import { caminhoMiniatura, eImagem, eLink, extensao, mimeDe, nomeDeLink, trocarExtensao, validarLink } from './ficheiros'
 
 type Bucket = 'fotos' | 'anexos'
 
@@ -39,9 +39,12 @@ export function useUrlsAssinadas(bucket: Bucket, caminhos: string[]) {
     staleTime: (VALIDADE_URL_S - 600) * 1000,
     gcTime: (VALIDADE_URL_S - 600) * 1000,
     queryFn: async (): Promise<Record<string, string>> => {
-      const { data, error } = await supabase.storage.from(bucket).createSignedUrls(unicos, VALIDADE_URL_S)
+      // Os links externos já são o próprio endereço
+      const mapa: Record<string, string> = Object.fromEntries(unicos.filter(eLink).map((u) => [u, u]))
+      const ficheiros = unicos.filter((c) => !eLink(c))
+      if (ficheiros.length === 0) return mapa
+      const { data, error } = await supabase.storage.from(bucket).createSignedUrls(ficheiros, VALIDADE_URL_S)
       if (error) throw new ErroApp(error)
-      const mapa: Record<string, string> = {}
       for (const item of data) if (item.path && item.signedUrl) mapa[item.path] = item.signedUrl
       return mapa
     },
@@ -49,6 +52,7 @@ export function useUrlsAssinadas(bucket: Bucket, caminhos: string[]) {
 }
 
 export async function abrirDocumento(anexo: Pick<Anexo, 'bucket' | 'caminho' | 'nome'>, transferir = false) {
+  if (eLink(anexo.caminho)) return anexo.caminho
   const { data, error } = await supabase.storage
     .from(anexo.bucket)
     .createSignedUrl(anexo.caminho, 300, transferir ? { download: anexo.nome } : undefined)
@@ -64,7 +68,8 @@ async function carregar(bucket: Bucket, caminho: string, blob: Blob, contentType
 }
 
 async function apagarFicheiros(bucket: Bucket, caminhos: string[]) {
-  if (caminhos.length > 0) await supabase.storage.from(bucket).remove(caminhos)
+  const ficheiros = caminhos.filter((c) => !eLink(c))
+  if (ficheiros.length > 0) await supabase.storage.from(bucket).remove(ficheiros)
 }
 
 function useInvalidar(ferramentaId: string) {
@@ -75,7 +80,7 @@ function useInvalidar(ferramentaId: string) {
   }
 }
 
-export type ResultadoCarregamento = { nome: string; tamanhoOriginal: number; tamanhoFinal: number }
+export type ResultadoCarregamento = { id?: string; nome: string; tamanhoOriginal: number; tamanhoFinal: number }
 
 /** Otimiza a fotografia no browser e carrega a versão principal e a miniatura. */
 export function useCarregarFoto(ferramentaId: string) {
@@ -147,23 +152,65 @@ export function useCarregarDocumento(ferramentaId: string) {
 
       const caminho = `${ferramentaId}/${crypto.randomUUID()}.${ext}`
       await carregar('anexos', caminho, blob, mime)
-      const { error } = await supabase.from('anexos').insert({
-        ferramenta_id: ferramentaId,
-        tipo,
-        nome,
-        descricao: descricao?.trim() || null,
-        bucket: 'anexos',
-        caminho,
-        mime,
-        tamanho_bytes: blob.size,
-        largura: dimensoes?.largura ?? null,
-        altura: dimensoes?.altura ?? null,
-      })
+      const { data, error } = await supabase
+        .from('anexos')
+        .insert({
+          ferramenta_id: ferramentaId,
+          tipo,
+          nome,
+          descricao: descricao?.trim() || null,
+          bucket: 'anexos',
+          caminho,
+          mime,
+          tamanho_bytes: blob.size,
+          largura: dimensoes?.largura ?? null,
+          altura: dimensoes?.altura ?? null,
+        })
+        .select('id')
+        .single()
       if (error) {
         await apagarFicheiros('anexos', [caminho])
         throw new ErroApp(error)
       }
-      return { nome: ficheiro.name, tamanhoOriginal: ficheiro.size, tamanhoFinal: blob.size }
+      return { id: data.id, nome: ficheiro.name, tamanhoOriginal: ficheiro.size, tamanhoFinal: blob.size }
+    },
+    onSettled: invalidar,
+  })
+}
+
+/** Regista uma fotografia ou um documento que está noutro sítio (link http/https). Nada vai para o Storage. */
+export function useCarregarLink(ferramentaId: string) {
+  const invalidar = useInvalidar(ferramentaId)
+  return useMutation({
+    mutationFn: async ({
+      endereco,
+      tipo,
+      nome,
+      descricao,
+    }: {
+      endereco: string
+      tipo: TipoAnexo
+      nome?: string
+      descricao?: string
+    }): Promise<{ id: string; nome: string }> => {
+      const valido = validarLink(endereco)
+      if (!valido.ok) throw new Error(valido.erro)
+      const nomeFinal = nome?.trim() || nomeDeLink(valido.url)
+      const { data, error } = await supabase
+        .from('anexos')
+        .insert({
+          ferramenta_id: ferramentaId,
+          tipo,
+          nome: nomeFinal,
+          descricao: descricao?.trim() || null,
+          bucket: tipo === 'foto' ? 'fotos' : 'anexos',
+          caminho: valido.url,
+          mime: 'text/uri-list',
+        })
+        .select('id')
+        .single()
+      if (error) throw new ErroApp(error)
+      return { id: data.id, nome: nomeFinal }
     },
     onSettled: invalidar,
   })
